@@ -75,13 +75,34 @@ export function createStars(scene,tree,room,onComplete){
   const upperGlow=new THREE.PointLight(0xffe8a5,0,10);
   upperGlow.position.y=7.4;lights.add(upperGlow);
   lights.visible=false;
-  const music=new Audio('assets/newyear-celebration.mp3');
+  const playlist=[
+    'assets/newyear-celebration.mp3',
+    'assets/newyear-deck-halls.mp3',
+    'assets/newyear-we-wish.mp3'
+  ];
+  let track=0,finished=false;
+  const music=new Audio(playlist[track]);
+  const credit=document.createElement('a');
+  credit.href='assets/newyear-music-credits.txt';
+  credit.textContent='Jingle Bells · Deck the Halls B · We Wish you a Merry Christmas — Kevin MacLeod (CC BY 4.0)';
+  credit.target='_blank';
+  credit.rel='noopener';
+  document.querySelector('#music-credit div')?.append(document.createElement('br'),credit);
   music.preload='auto';
   music.volume=.7;
   let collected=0,time=0,celebration=-1,playing=false,paused=false;
   music.addEventListener('ended',()=>{
+    if(track<playlist.length-1){
+      music.src=playlist[++track];
+      if(!paused && !document.hidden)music.play().catch(()=>{});
+      return;
+    }
     playing=false;
-    if(!paused && !document.hidden)onComplete();
+    finished=true;
+    if(!paused && !document.hidden){finished=false;onComplete();}
+  });
+  window.addEventListener('pointerdown',()=>{
+    if(playing && music.paused && !paused && !document.hidden)music.play().catch(()=>{});
   });
   function collect(object){
     const star=object.userData.star || object;
@@ -95,7 +116,7 @@ export function createStars(scene,tree,room,onComplete){
       playing=true;
       document.querySelector('#music-credit').hidden=false;
       music.currentTime=0;
-      music.play().catch(()=>{playing=false;});
+      music.play().catch(()=>{});
     }
   }
   function collectNearby(position){
@@ -153,9 +174,10 @@ export function createStars(scene,tree,room,onComplete){
   }
   function setPaused(value){
     paused=value;
+    if(!paused && !document.hidden && finished){finished=false;onComplete();}
     if(!playing)return;
     if(paused)music.pause();
-    else if(!document.hidden)music.play().catch(()=>{playing=false;});
+    else if(!document.hidden)music.play().catch(()=>{});
   }
   return {stars,collect,collectNearby,update,setPaused,isPlaying:()=>playing};
 }
