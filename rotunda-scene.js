@@ -2,9 +2,8 @@ import {hallWidthScale,upperRadius} from './rotunda-layout.js?v=compact1';
 import * as THREE from 'three';
 import {buildRotunda} from './rotunda-building.js?v=sofa2';
 import {advanceVisitor,stairHeading} from './rotunda-walk.js?v=tree1';
-import {addPenguin} from './penguin.js?v=celebration1';
-import {addFloorRose} from './floor-rose.js?v=celebration1';
-import {createStars} from './museum-stars.js?v=celebration1';
+import {addPenguin} from './penguin.js?v=party1';
+import {createStars} from './museum-stars.js?v=party1';
 import {createSnow} from './snow.js?v=winter1';
 import {createPetals} from './petals.js?v=ground1';
 import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
@@ -24,8 +23,7 @@ export async function startGallery(items,onSelect,onGreeting){
     if(light.isPointLight){light.distance*=hallWidthScale;light.intensity*=hallWidthScale;}
   });
   const tree=addHolidayDecor(scene);
-  const updateRose=addFloorRose(scene);
-  const starHunt=createStars(scene,tree,onGreeting);
+  const starHunt=createStars(scene,tree,room,onGreeting);
   const player=new THREE.Group();
   const welcomeIndex=items.findIndex(item=>item.src.endsWith('/film-05-upright.mp4'));
   const floorSize=13;
@@ -229,11 +227,15 @@ export async function startGallery(items,onSelect,onGreeting){
     ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2),camera);
     const treeHit=ray.intersectObject(tree,true)[0];
     const hit=ray.intersectObjects(targets,false)[0];
-    const starHit=ray.intersectObjects(starHunt.stars.filter(star=>star.visible),false)
+    const starHit=ray.intersectObjects(starHunt.stars.filter(star=>star.visible),true)
       .find(item=>Math.abs(item.object.userData.level*4.8-player.position.y)<1.1);
     const penguinHit=ray.intersectObject(player,true)[0];
     const nearest=Math.min(treeHit?.distance??Infinity,hit?.distance??Infinity,starHit?.distance??Infinity,penguinHit?.distance??Infinity);
-    if(starHit && starHit.distance===nearest){starHunt.collect(starHit.object);return;}
+    if(starHit && starHit.distance===nearest){
+      starHunt.collect(starHit.object);
+      if(starHunt.isPlaying())showFilm(null);
+      return;
+    }
     if(penguinHit && penguinHit.distance===nearest){danceTime=4;return;}
     if(treeHit && treeHit.distance===nearest){onGreeting();return;}
     if(hit && hit.distance===nearest && Math.abs(exhibits[hit.object.userData.index].level*4.8-player.position.y)<1.1)onSelect(hit.object.userData.index);
@@ -246,7 +248,8 @@ export async function startGallery(items,onSelect,onGreeting){
   listen(canvas,'lostpointercapture',cancelGesture);
   listen(canvas,'pointercancel',cancelGesture);
   listen(document,'visibilitychange',()=>{
-    if(document.hidden){clearControls();showFilm(null);}
+    if(document.hidden){clearControls();showFilm(null);starHunt.setPaused(true);}
+    else if(!paused)starHunt.setPaused(false);
   });
   let last=performance.now();
   renderer.setAnimationLoop(now=>{
@@ -270,18 +273,17 @@ export async function startGallery(items,onSelect,onGreeting){
       const target=Math.atan2(move.x,move.z);
       player.rotation.y+=Math.atan2(Math.sin(target-player.rotation.y),Math.cos(target-player.rotation.y))*(1-Math.exp(-15*dt));
     }
-    if(!document.hidden)updateFilms();
+    if(!document.hidden && !starHunt.isPlaying())updateFilms();
     snow(dt);
     fallingAbove.update(dt);
     petals.update(dt);
     ground.update(dt,player.position);
     danceTime=Math.max(0,danceTime-dt);
     starHunt.update(dt);
-    updateRose(dt,player.position.y);
     const nearTree=player.position.y<1 && Math.hypot(player.position.x,player.position.z)<7;
     animateVisitor(dt,moving,nearTree,danceTime>0);
     placeCamera(dt);
     renderer.render(scene,camera);
   });
-  return {setPaused(value){paused=Boolean(value);clearControls();if(paused)showFilm(null);else resize();}};
+  return {setPaused(value){paused=Boolean(value);clearControls();starHunt.setPaused(paused);if(paused)showFilm(null);else resize();}};
 }

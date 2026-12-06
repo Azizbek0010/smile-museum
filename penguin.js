@@ -31,17 +31,57 @@ export function addPenguin(player) {
   const hat=new T.Group();
   hat.name='Holiday hat';
   hat.position.set(0,.255,-.015);
-  hat.rotation.z=-.12;
+  hat.rotation.z=-.08;
   const hatFabric=material(0x9b243c);
   const hatTrim=material(0xfff7e9);
-  const crown=new T.Mesh(new T.ConeGeometry(.31,.48,32),hatFabric);
-  crown.position.y=.23;
-  crown.rotation.z=.16;
-  hat.add(crown);
-  const brim=new T.Mesh(new T.TorusGeometry(.285,.045,12,40),hatTrim);
+  hatFabric.roughness=1;
+  hatTrim.roughness=1;
+  // Successive rings bend the fabric over, forming a soft hanging tip.
+  const rows=24,segments=32,vertices=[],indices=[];
+  for(let row=0;row<=rows;row++){
+    const t=row/rows;
+    const centerX=.42*t*t;
+    const centerY=.03+.64*t-.32*t*t*t;
+    const radius=.30*Math.pow(1-t,.78);
+    for(let col=0;col<=segments;col++){
+      const angle=2*Math.PI*col/segments;
+      const fold=1+.035*Math.sin(5*angle+5*t)*Math.sin(Math.PI*t);
+      vertices.push(centerX+radius*fold*Math.cos(angle),centerY,radius*fold*Math.sin(angle));
+      if(row<rows && col<segments){
+        const a=row*(segments+1)+col,b=a+segments+1;
+        indices.push(a,b,a+1,a+1,b,b+1);
+      }
+    }
+  }
+  const crownGeometry=new T.BufferGeometry();
+  crownGeometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  crownGeometry.setIndex(indices);
+  crownGeometry.computeVertexNormals();
+  hat.add(new T.Mesh(crownGeometry,hatFabric));
+  const brim=new T.Mesh(new T.TorusGeometry(.285,.052,12,40),hatTrim);
   brim.rotation.x=Math.PI/2;
   hat.add(brim);
-  oval(hat,hatTrim,-.038,.48,0,.075,.075,.075);
+  const furGeometry=new T.SphereGeometry(1,12,8);
+  const fur=new T.InstancedMesh(furGeometry,hatTrim,60);
+  const tuft=new T.Object3D();
+  for(let i=0;i<40;i++){
+    const angle=2*Math.PI*i/40;
+    tuft.position.set(.29*Math.cos(angle),.012*Math.sin(i*2.3),.29*Math.sin(angle));
+    const size=.049+.007*Math.sin(i*3.1);
+    tuft.scale.set(size,size*1.12,size);
+    tuft.updateMatrix();
+    fur.setMatrixAt(i,tuft.matrix);
+  }
+  // Small overlapping tufts soften the outline of the hanging pompom.
+  for(let i=0;i<20;i++){
+    const y=1-2*(i+.5)/20, ring=Math.sqrt(1-y*y), angle=i*2.399;
+    tuft.position.set(.42+.045*ring*Math.cos(angle),.35+.045*y,.045*ring*Math.sin(angle));
+    tuft.scale.setScalar(.052);
+    tuft.updateMatrix();
+    fur.setMatrixAt(40+i,tuft.matrix);
+  }
+  fur.computeBoundingSphere();
+  hat.add(fur);
   hat.visible=false;
   head.add(hat);
   const collar=new T.Mesh(new T.TorusGeometry(.263,.041,14,60),scarf);
