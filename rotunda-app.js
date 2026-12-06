@@ -187,7 +187,7 @@ async function deviceModel(){
     try{
       const info=await Promise.race([
         navigator.userAgentData.getHighEntropyValues(['model']),
-        new Promise(resolve=>{timer=setTimeout(()=>resolve({}),1500);})
+        new Promise(resolve=>{timer=setTimeout(()=>resolve({}),4000);})
       ]);
       model=typeof info.model==='string'?info.model.trim():'';
     }catch(error){}finally{clearTimeout(timer);}
@@ -202,7 +202,7 @@ async function deviceModel(){
 async function notifyEntry(){
   try{
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),7000);
+    const timer=setTimeout(()=>controller.abort(),12000);
     try{
       const configResponse=await fetch('./entry-config.json',{cache:'no-store',signal:controller.signal});
       if(!configResponse.ok)throw new Error('Missing notification configuration');
