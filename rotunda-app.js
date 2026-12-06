@@ -83,6 +83,32 @@ exhibits.push(...[
 
 const byId = id => document.getElementById(id);
 let gallery, current = 0;
+const fullscreenButton=byId('fullscreen-button');
+const fullscreenHelp=byId('fullscreen-help');
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+function updateFullscreenButton(){
+  fullscreenButton.hidden=isStandalone || Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+fullscreenButton.onclick=async()=>{
+  const root=document.documentElement;
+  const request=root.requestFullscreen || root.webkitRequestFullscreen;
+  if(request){
+    try{
+      await request.call(root);
+      updateFullscreenButton();
+      try{if(screen.orientation?.lock)await screen.orientation.lock('landscape');}
+      catch(error){console.info('Landscape rotation requires device rotation');}
+      return;
+    }catch(error){console.warn('Fullscreen unavailable',error);}
+  }
+  const apple=/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  if(!apple)byId('fullscreen-help-text').textContent='Brauzeringiz to‘liq ekran rejimini qo‘llab-quvvatlamaydi. Telefonni yon tomonga aylantiring.';
+  fullscreenHelp.showModal();
+};
+byId('fullscreen-help-close').onclick=()=>fullscreenHelp.close();
+document.addEventListener('fullscreenchange',updateFullscreenButton);
+document.addEventListener('webkitfullscreenchange',updateFullscreenButton);
+updateFullscreenButton();
 function select(index) {
   current = (index + exhibits.length) % exhibits.length;
   const item = exhibits[current];
