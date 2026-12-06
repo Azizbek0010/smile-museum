@@ -16,13 +16,14 @@ export function createStars(scene,tree,room,onComplete){
   const hitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
   const haloGeometry=new THREE.RingGeometry(.62,.77,32);
   const haloMaterial=new THREE.MeshBasicMaterial({color:0xffdb6f,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide});
-  const positions=[[8,.055,7],[-9,.055,-6],[9,.055,-8]];
+  const positions=[[8,.055,7],[-9,.055,-6],[-15,4.855,0]];
   const stars=positions.map((position,index)=>{
     const star=new THREE.Mesh(geometry,material);
     star.position.set(...position);
     star.rotation.x=-Math.PI/2;
     star.userData.starIndex=index;
-    star.userData.level=0;
+    star.userData.level=index===2?1:0;
+    star.visible=index!==2;
     const halo=new THREE.Mesh(haloGeometry,haloMaterial);
     halo.position.z=-.005;
     star.add(halo);
@@ -86,6 +87,7 @@ export function createStars(scene,tree,room,onComplete){
     if(!star.visible)return;
     star.visible=false;
     collected++;
+    if(collected===2)stars[2].visible=true;
     progress.textContent='Yulduzlar ★ '+collected+' / 3';
     if(collected===3){
       celebration=0;
@@ -119,24 +121,29 @@ export function createStars(scene,tree,room,onComplete){
         const arrows=['↑','↗','→','↘','↓','↙','←','↖'];
         const direction=arrows[(Math.round(Math.atan2(right,-down)/(Math.PI/4))+8)%8];
         progress.textContent='Yulduzlar ★ '+collected+' / 3 · '+direction;
-      }else progress.textContent='Yulduzlar ★ '+collected+' / 3';
+      }else{
+        const remaining=stars.find(star=>star.visible);
+        const floor=remaining?.userData.level===1?'2-qavatga chiqing':'1-qavatga tushing';
+        progress.textContent='Yulduzlar ★ '+collected+' / 3 · '+floor;
+      }
     }
     if(celebration<0)return;
     celebration+=dt;
-    const dim=Math.min(celebration/1.8,1);
+    const dim=THREE.MathUtils.smoothstep(celebration,0,3);
     for(const item of roomLights)item.light.intensity=item.intensity*(1-.72*dim);
-    if(dim<1)return;
+    if(celebration<3)return;
+    const fade=THREE.MathUtils.smoothstep(celebration,3,7);
     lights.visible=true;
-    glow.intensity=2.3+1.2*Math.sin(time*2.8);
+    glow.intensity=fade*(2.3+1.2*Math.sin(time*2.8));
     glow.color.setHex(colors[Math.floor(time*.7)%colors.length]);
-    upperGlow.intensity=1.5+.8*(1+Math.sin(time*3))/2;
-    topper.material.color.setHSL(.12+.025*Math.sin(time*3),1,.7);
+    upperGlow.intensity=fade*(1.5+.8*(1+Math.sin(time*3))/2);
+    topper.material.color.setHSL(.12+.025*Math.sin(time*3),1,.7).multiplyScalar(fade);
     for(let i=0;i<bulbCount;i++){
       const cycle=Math.floor(time*(.45+(i%7)*.09)+i*.17);
       const brightness=.55+.45*(1+Math.sin(time*(2.3+(i%5)*.35)+i*1.4))/2;
-      bulbs.setColorAt(i,bulbColor.setHex(colors[(i+cycle)%colors.length]).multiplyScalar(brightness));
+      bulbs.setColorAt(i,bulbColor.setHex(colors[(i+cycle)%colors.length]).multiplyScalar(brightness*fade));
       bulbTransform.position.copy(bulbPositions[i]);
-      bulbTransform.scale.setScalar(.8+.3*brightness);
+      bulbTransform.scale.setScalar(Math.max(.001,fade*(.8+.3*brightness)));
       bulbTransform.updateMatrix();
       bulbs.setMatrixAt(i,bulbTransform.matrix);
     }
