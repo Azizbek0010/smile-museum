@@ -5,7 +5,7 @@ import {advanceVisitor,stairHeading} from './rotunda-walk.js?v=tree1';
 import {addPenguin} from './penguin.js';
 import {createSnow} from './snow.js?v=winter1';
 import {createPetals} from './petals.js?v=ground1';
-import {addHolidayDecor} from './holiday-decor.js?v=letter1';
+import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
 import {createGroundPetals} from './ground-petals.js?v=winter1';
 
 const clamp=THREE.MathUtils.clamp;

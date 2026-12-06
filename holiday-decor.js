@@ -8,7 +8,7 @@ export function addHolidayDecor(scene){
   const tree=new THREE.Group();
   scene.add(tree);
   const load=(path,place)=>loader.load(path,gltf=>place(gltf.scene),undefined,error=>console.warn('Holiday model unavailable',path,error));
-  load('assets/tree-innerscene.glb',model=>{
+  load('assets/tree-mobile.glb',model=>{
     const bounds=new THREE.Box3().setFromObject(model);
     const height=bounds.max.y-bounds.min.y;
     if(!height)return;
