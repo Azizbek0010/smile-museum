@@ -1,4 +1,6 @@
 import {collection} from './collection.js?v=upright1';
+import {prepareVideo,videoSource,welcomeVideo} from './video-cache.js?v=mobile1';
+prepareVideo(welcomeVideo);
 const notes = {
   'Xotira 3': 'Bu quloqchalar bilan meni yana kuldirding.',
   'Xotira 5': 'Shu yo‘lda sen bilan birga yurgim keladi.',
@@ -118,7 +120,7 @@ function select(index) {
     media.playsInline = true;
     media.poster = item.poster;
   } else media.alt = item.title;
-  media.src = item.src;
+  media.src = item.type==='video'?videoSource(item.src):item.src;
   byId('media').replaceChildren(media);
   if (!byId('viewer').open) {
     gallery?.setPaused(true);
@@ -163,7 +165,7 @@ byId('enter').onclick = async () => {
   byId('cover').hidden = true;
   try {
     if (!gallery) {
-      const {startGallery} = await import('./rotunda-scene.js?v=optionalbadge1');
+      const {startGallery} = await import('./rotunda-scene.js?v=mobile1');
       gallery = await startGallery(exhibits, select, openGreeting);
     }
     gallery.setPaused(byId('museum').hidden || byId('viewer').open);
@@ -217,6 +219,13 @@ async function notifyEntry(){
   finally{clearTimeout(timeout);}
 }
 byId('entry-continue').onclick=()=>{
+  // Start this already buffered element inside the visitor's tap.
+  const welcome=prepareVideo(welcomeVideo);
+  welcome.muted=false;
+  welcome.play().catch(()=>{
+    welcome.muted=true;
+    welcome.play().catch(()=>{});
+  });
   byId('entry-notice').close();
   byId('enter').click();
 };

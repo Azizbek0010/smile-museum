@@ -8,6 +8,7 @@ import {createSnow} from './snow.js?v=winter1';
 import {createPetals} from './petals.js?v=ground1';
 import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
 import {createGroundPetals} from './ground-petals.js?v=winter1';
+import {prepareVideo} from './video-cache.js?v=mobile1';
 
 const clamp=THREE.MathUtils.clamp;
 export async function startGallery(items,onSelect,onGreeting){
@@ -90,7 +91,10 @@ export async function startGallery(items,onSelect,onGreeting){
   }
 
   function showFilm(film){
-    if(film===activeFilm)return;
+    if(film===activeFilm){
+      if(film?.video.paused && !film.pending && performance.now()-(film.lastAttempt||0)>3000)playFilm(film);
+      return;
+    }
     if(activeFilm){
       activeFilm.video.pause();
       activeFilm.image.map=activeFilm.poster;
@@ -99,16 +103,16 @@ export async function startGallery(items,onSelect,onGreeting){
     activeFilm=film;
     if(!film)return;
     if(!film.video){
-      const video=document.createElement('video');
-      video.muted=false;
-      video.playsInline=true;
-      video.loop=true;
-      video.src=film.item.src;
-      video.volume=.48;
+      const video=prepareVideo(film.item.src);
       film.video=video;
       film.texture=new THREE.VideoTexture(video);
       film.texture.colorSpace=THREE.SRGBColorSpace;
     }
+    playFilm(film);
+  }
+  function playFilm(film){
+    film.pending=true;
+    film.lastAttempt=performance.now();
     film.video.muted=false;
     film.video.play().then(()=>{
       if(activeFilm===film){
@@ -116,21 +120,27 @@ export async function startGallery(items,onSelect,onGreeting){
         film.image.map=film.texture;
         film.image.needsUpdate=true;
       }
-    }).catch(()=>{
+    }).catch(async()=>{
       if(activeFilm!==film)return;
       film.video.muted=true;
-      film.video.play().then(()=>{
+      await film.video.play().then(()=>{
         if(activeFilm===film){film.image.map=film.texture;film.image.needsUpdate=true;}
       }).catch(()=>{});
+      if(activeFilm===film)document.querySelector('#enable-audio').hidden=false;
+    }).finally(()=>{
+      film.pending=false;
+      if(activeFilm!==film)film.video.pause();
     });
   }
   function updateFilms(){
-    let nearest=null,range=4;
+    let nearest=null,range=8;
     for(const film of films){
       if(Math.abs(film.level*4.8-player.position.y)>1.1)continue;
       const distance=Math.hypot(film.position.x-player.position.x,film.position.z-player.position.z);
       if(distance<range){nearest=film;range=distance;}
     }
+    if(nearest)prepareVideo(nearest.item.src);
+    if(range>=4)nearest=null;
     showFilm(nearest);
     if(nearest){
       const volume=.8*clamp((4-range)/3,0,1);
@@ -149,6 +159,7 @@ export async function startGallery(items,onSelect,onGreeting){
     }
   }
   listen(window,'pointerdown',unlockAudio);
+  document.querySelector('#enable-audio').onclick=unlockAudio;
   listen(window,'keydown',unlockAudio);
   document.querySelector('#enable-audio').disabled=false;
   const cameraTarget=new THREE.Vector3(),cameraPosition=new THREE.Vector3(),move=new THREE.Vector3();
