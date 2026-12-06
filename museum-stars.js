@@ -89,7 +89,7 @@ export function createStars(scene,tree,room,onComplete){
     star.visible=false;
     collected++;
     if(collected===2)stars[2].visible=true;
-    progress.textContent='Yulduzlar ★ '+collected+' / 3';
+    if(progress)progress.textContent='Yulduzlar ★ '+collected+' / 3';
     if(collected===3){
       celebration=0;
       playing=true;
@@ -108,7 +108,7 @@ export function createStars(scene,tree,room,onComplete){
   function update(dt,position,yaw){
     time+=dt;
     for(const star of stars)if(star.visible)star.rotation.z+=dt*.55;
-    if(position && collected<3){
+    if(progress && position && collected<3){
       let nearest=null,distance=Infinity;
       for(const star of stars){
         if(!star.visible || Math.abs(position.y-star.userData.level*4.8)>1.1)continue;
