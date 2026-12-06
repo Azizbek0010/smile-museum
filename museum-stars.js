@@ -40,7 +40,7 @@ export function createStars(scene,tree,room,onComplete){
   const lights=new THREE.Group();
   tree.add(lights);
   const colors=[0xff4356,0xffdb57,0x5bded0,0xf783dc,0x8eaaff,0xff913f,0x8ff271];
-  const bulbCount=220;
+  const bulbCount=300;
   const lightGeometry=new THREE.SphereGeometry(.085,8,6);
   const bulbs=new THREE.InstancedMesh(lightGeometry,new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),bulbCount);
   bulbs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -48,8 +48,9 @@ export function createStars(scene,tree,room,onComplete){
   const bulbPositions=[];
   const bulbTransform=new THREE.Object3D(),bulbColor=new THREE.Color();
   for(let i=0;i<bulbCount;i++){
-    const height=.58+6.25*(i+.5)/bulbCount,angle=i*2.399;
-    const radius=2.42*(1-height/8);
+    const fraction=(i+.5)/bulbCount;
+    const height=.58+6.25*(1-Math.sqrt(1-fraction)),angle=i*2.399;
+    const radius=2.55*(1-height/8);
     const position=new THREE.Vector3(Math.sin(angle)*radius,height,Math.cos(angle)*radius);
     bulbPositions.push(position);
     bulbTransform.position.copy(position);
