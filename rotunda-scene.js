@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {buildRotunda} from './rotunda-building.js?v=sofa2';
 import {advanceVisitor,stairHeading} from './rotunda-walk.js?v=tree1';
 import {addPenguin} from './penguin.js?v=party1';
-import {createStars} from './museum-stars.js?v=party1';
+import {createStars} from './museum-stars.js?v=stars2';
 import {createSnow} from './snow.js?v=winter1';
 import {createPetals} from './petals.js?v=ground1';
 import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
@@ -37,6 +37,7 @@ export async function startGallery(items,onSelect,onGreeting){
   scene.add(player);
   const animateVisitor=addPenguin(player);
   let danceTime=0;
+  let hatObtained=false;
   const ground=createGroundPetals(scene);
   const snow=createSnow(scene);
   const petals=createPetals(scene,17*hallWidthScale,-8.5*hallWidthScale,8.5*hallWidthScale,(x,z,c,s)=>ground.settle(x,z,0,c,s));
@@ -168,6 +169,10 @@ export async function startGallery(items,onSelect,onGreeting){
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
   const keyCode={KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d'};
   function closest(){
+    if(starHunt.collectNearby(player.position)){
+      if(starHunt.isPlaying())showFilm(null);
+      return;
+    }
     let idx=-1,dist=3.3;
     for(const e of exhibits){
       if(Math.abs(e.level*4.8-player.position.y)>1.1)continue;
@@ -221,6 +226,10 @@ export async function startGallery(items,onSelect,onGreeting){
     if(!gesture)return;
     gestures.delete(event.pointerId);
     if(gesture.type==='move'){joystick.x=0;joystick.z=0;}
+    if(gesture.type==='move' && gesture.moved && !paused && starHunt.collectNearby(player.position)){
+      if(starHunt.isPlaying())showFilm(null);
+      return;
+    }
     const select=!gesture.moved&&!paused;
     if(!select)return;
     const rect=canvas.getBoundingClientRect();
@@ -231,7 +240,7 @@ export async function startGallery(items,onSelect,onGreeting){
       .find(item=>Math.abs(item.object.userData.level*4.8-player.position.y)<1.1);
     const penguinHit=ray.intersectObject(player,true)[0];
     const nearest=Math.min(treeHit?.distance??Infinity,hit?.distance??Infinity,starHit?.distance??Infinity,penguinHit?.distance??Infinity);
-    if(starHit && starHit.distance===nearest){
+    if(starHit){
       starHunt.collect(starHit.object);
       if(starHunt.isPlaying())showFilm(null);
       return;
@@ -279,9 +288,10 @@ export async function startGallery(items,onSelect,onGreeting){
     petals.update(dt);
     ground.update(dt,player.position);
     danceTime=Math.max(0,danceTime-dt);
-    starHunt.update(dt);
-    const nearTree=player.position.y<1 && Math.hypot(player.position.x,player.position.z)<7;
-    animateVisitor(dt,moving,nearTree,danceTime>0);
+    starHunt.update(dt,player.position,yaw);
+    const distanceToTree=Math.hypot(player.position.x,player.position.z);
+    if(distanceToTree<(player.position.y>=4?17:10))hatObtained=true;
+    animateVisitor(dt,moving,hatObtained,danceTime>0);
     placeCamera(dt);
     renderer.render(scene,camera);
   });

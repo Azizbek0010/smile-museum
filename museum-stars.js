@@ -5,22 +5,27 @@ export function createStars(scene,tree,room,onComplete){
   const shape=new THREE.Shape();
   for(let i=0;i<10;i++){
     const angle=Math.PI/2+i*Math.PI/5;
-    const radius=i%2===0?.27:.125;
+    const radius=i%2===0?.48:.22;
     const x=Math.cos(angle)*radius,y=Math.sin(angle)*radius;
     if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y);
   }
   shape.closePath();
   const geometry=new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2});
   const material=new THREE.MeshStandardMaterial({color:0xffd665,emissive:0xd88a16,emissiveIntensity:.65,metalness:.35,roughness:.35});
-  const hitGeometry=new THREE.CircleGeometry(.58,20);
+  const hitGeometry=new THREE.CircleGeometry(1.35,32);
   const hitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
-  const positions=[[8,.055,7],[-9,.055,-6],[20,4.855,1]];
+  const haloGeometry=new THREE.RingGeometry(.62,.77,32);
+  const haloMaterial=new THREE.MeshBasicMaterial({color:0xffdb6f,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide});
+  const positions=[[8,.055,7],[-9,.055,-6],[9,.055,-8]];
   const stars=positions.map((position,index)=>{
     const star=new THREE.Mesh(geometry,material);
     star.position.set(...position);
     star.rotation.x=-Math.PI/2;
     star.userData.starIndex=index;
-    star.userData.level=index===2?1:0;
+    star.userData.level=0;
+    const halo=new THREE.Mesh(haloGeometry,haloMaterial);
+    halo.position.z=-.005;
+    star.add(halo);
     const hitArea=new THREE.Mesh(hitGeometry,hitMaterial);
     hitArea.position.z=.08;
     hitArea.userData.level=star.userData.level;
@@ -77,9 +82,32 @@ export function createStars(scene,tree,room,onComplete){
       music.play().catch(()=>{playing=false;});
     }
   }
-  function update(dt){
+  function collectNearby(position){
+    const star=stars.find(item=>item.visible && Math.abs(position.y-item.userData.level*4.8)<1.1 &&
+      Math.hypot(position.x-item.position.x,position.z-item.position.z)<1.8);
+    if(!star)return false;
+    collect(star);
+    return true;
+  }
+  function update(dt,position,yaw){
     time+=dt;
     for(const star of stars)if(star.visible)star.rotation.z+=dt*.55;
+    if(position && collected<3){
+      let nearest=null,distance=Infinity;
+      for(const star of stars){
+        if(!star.visible || Math.abs(position.y-star.userData.level*4.8)>1.1)continue;
+        const d=Math.hypot(star.position.x-position.x,star.position.z-position.z);
+        if(d<distance){nearest=star;distance=d;}
+      }
+      if(nearest){
+        const dx=nearest.position.x-position.x,dz=nearest.position.z-position.z;
+        const right=dx*Math.cos(yaw)-dz*Math.sin(yaw);
+        const down=dx*Math.sin(yaw)+dz*Math.cos(yaw);
+        const arrows=['↑','↗','→','↘','↓','↙','←','↖'];
+        const direction=arrows[(Math.round(Math.atan2(right,-down)/(Math.PI/4))+8)%8];
+        progress.textContent='Yulduzlar ★ '+collected+' / 3 · '+direction;
+      }else progress.textContent='Yulduzlar ★ '+collected+' / 3';
+    }
     if(celebration<0)return;
     celebration+=dt;
     const dim=Math.min(celebration/1.8,1);
@@ -100,5 +128,5 @@ export function createStars(scene,tree,room,onComplete){
     if(paused)music.pause();
     else if(!document.hidden)music.play().catch(()=>{playing=false;});
   }
-  return {stars,collect,update,setPaused,isPlaying:()=>playing};
+  return {stars,collect,collectNearby,update,setPaused,isPlaying:()=>playing};
 }
