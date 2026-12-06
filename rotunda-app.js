@@ -173,4 +173,33 @@ byId('enter').onclick = async () => {
     byId('status').textContent = '3D zal ochilmadi. Surat va videolarni albomda ko‘rishingiz mumkin.';
   } finally {enter.disabled = false;}
 };
-byId('enter').click();
+function deviceType(){
+  const userAgent=navigator.userAgent;
+  if(/iPad/i.test(userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1))return 'tablet';
+  if(/Android/i.test(userAgent) && !/Mobile/i.test(userAgent))return 'tablet';
+  if(/Android|iPhone|iPod/i.test(userAgent))return 'phone';
+  return userAgent?'computer':'unknown';
+}
+async function notifyEntry(){
+  try{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),7000);
+    try{
+      const configResponse=await fetch('./entry-config.json',{cache:'no-store',signal:controller.signal});
+      if(!configResponse.ok)throw new Error('Missing notification configuration');
+      const config=await configResponse.json();
+      if(!config.endpoint || !/^https:\/\//.test(config.endpoint))throw new Error('Notification server unavailable');
+      const response=await fetch(config.endpoint+'/entry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:deviceType()}),signal:controller.signal});
+      if(!response.ok)throw new Error('Notification could not be delivered');
+    }finally{clearTimeout(timer);}
+  }catch(error){
+    console.warn('Entry notification unavailable');
+    byId('entry-error').hidden=false;
+  }
+}
+byId('entry-continue').onclick=()=>{
+  byId('entry-notice').close();
+  byId('enter').click();
+  notifyEntry();
+};
+byId('entry-notice').showModal();

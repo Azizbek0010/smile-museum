@@ -23,6 +23,10 @@
 #fullscreen-button{display:none}
 #fullscreen-help{width:min(420px,90vw);background:#fcf6e9;color:#463128;border:0;border-radius:18px;padding:24px;line-height:1.6}
 #fullscreen-help::backdrop{background:#1e1519cc}
+#entry-notice{width:min(390px,90vw);background:#fcf6e9;color:#463128;border:0;border-radius:18px;padding:26px;line-height:1.6}
+#entry-notice::backdrop{background:#1e1519e8}
+#entry-notice p{margin:0 0 20px}
+#entry-error{position:fixed;z-index:5;top:58px;left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:12px;background:#3c272ded;color:#fff7e6;font:13px/1.4 sans-serif;text-align:center}
 @media (pointer:coarse) and (orientation:portrait) and (max-width:600px){
   #rotate-notice{display:flex;position:fixed;inset:0;z-index:10;align-items:center;justify-content:center;padding:24px;background:#21191f;color:#fff4e4;text-align:center;font:20px/1.5 Georgia,serif}
 }
@@ -37,6 +41,8 @@
 <div id="rotate-notice" role="status">Muzeyni tomosha qilish uchun telefonni yon tomonga aylantiring.</div>
 <button id="fullscreen-button" type="button">⛶ To‘liq ekran</button>
 <dialog id="fullscreen-help"><p id="fullscreen-help-text">To‘liq ekran uchun Safari menyusidagi «Ulashish» tugmasini bosing, «Bosh ekranga qo‘shish»ni tanlang va muzeyni bosh ekrandan oching.</p><button id="fullscreen-help-close" type="button">Yopish</button></dialog>
+<dialog id="entry-notice" aria-label="Kirish haqida"><p>Muzeyga kirganingiz haqida administratorga xabar yuboriladi. Xabarda qurilmangiz turi ko‘rsatiladi.</p><button id="entry-continue" type="button">Muzeyga kirish</button></dialog>
+<div id="entry-error" role="status" hidden>Administratorga xabar yuborilmadi.</div>
 <main id="cover" hidden><header><span class="monogram">T</span> Ikki qavatli galereya</header>
 <section class="intro"><div class="copy"><h1>Tabassum<br><i>muzeyi</i></h1><p>Ikki qavatda 26 ta surat va 6 ta video. Markazda qizil gilam. Ikkinchi qavatga chap tomondagi ikki zinadan biri orqali chiqing.</p><button id="enter">Muzeyga kirish</button><span class="hint" id="status" role="status"></span></div>
 <div class="wall"><figure><img src="assets/collection/photo-01-upright.jpg" alt="Birinchi surat"><figcaption>Birinchi surat</figcaption></figure></div></section>
@@ -53,4 +59,4 @@
 <p>Я не забыл и про твоих двух младших братьев! Я не буду желать тебе стать для них самой лучшей старшей сестрой, ведь ты для них и так самая лучшая. Пусть вы встретите Новый год весело и дружно — только на этот раз без лимонного сока им в рот!</p>
 <p>Пусть этот год принесёт тебе счастье и приблизит ко всему, чего ты желаешь. С Новым годом!</p>
 </div></dialog>
-<script type="module" src="rotunda-app.js?v=lowerlights1"></script></body></html>
+<script type="module" src="rotunda-app.js?v=notice1"></script></body></html>
