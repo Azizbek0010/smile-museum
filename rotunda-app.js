@@ -180,6 +180,25 @@ function deviceType(){
   if(/Android|iPhone|iPod/i.test(userAgent))return 'phone';
   return userAgent?'computer':'unknown';
 }
+async function deviceModel(){
+  let model='';
+  if(navigator.userAgentData?.getHighEntropyValues){
+    let timer;
+    try{
+      const info=await Promise.race([
+        navigator.userAgentData.getHighEntropyValues(['model']),
+        new Promise(resolve=>{timer=setTimeout(()=>resolve({}),1500);})
+      ]);
+      model=typeof info.model==='string'?info.model.trim():'';
+    }catch(error){}finally{clearTimeout(timer);}
+  }
+  if(!model){
+    const match=navigator.userAgent.match(/Android\s[^;)]*;\s*([^;)]+)/i);
+    if(match)model=match[1].replace(/\s+Build\/.*$/i,'').trim();
+  }
+  if(model==='K' || model.toLowerCase()==='wv' || /[\x00-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(model))return '';
+  return model.slice(0,80);
+}
 async function notifyEntry(){
   try{
     const controller=new AbortController();
@@ -189,7 +208,10 @@ async function notifyEntry(){
       if(!configResponse.ok)throw new Error('Missing notification configuration');
       const config=await configResponse.json();
       if(!config.endpoint || !/^https:\/\//.test(config.endpoint))throw new Error('Notification server unavailable');
-      const response=await fetch(config.endpoint+'/entry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:deviceType()}),signal:controller.signal});
+      const device=deviceType();
+      const model=(device==='phone' || device==='tablet')?await deviceModel():'';
+      const payload=model?{device,model}:{device};
+      const response=await fetch(config.endpoint+'/entry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
       if(!response.ok)throw new Error('Notification could not be delivered');
     }finally{clearTimeout(timer);}
   }catch(error){
