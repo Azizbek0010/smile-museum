@@ -180,36 +180,45 @@ export async function startGallery(items,onSelect,onGreeting){
     } else if(event.code==='KeyE'&&!event.repeat){closest();}
   });
   listen(window,'keyup',event=>{keys.delete(keyCode[event.code]);});
-  listen(window,'blur',()=>keys.clear());
-  for(const button of document.querySelectorAll('[data-key]')){
-    const key=button.dataset.key.toLowerCase();
-    listen(button,'pointerdown',e=>{
-      if(paused)return;
-      e.preventDefault();button.setPointerCapture(e.pointerId);keys.add(key);
-    });
-    listen(button,'lostpointercapture',()=>keys.delete(key));
-    listen(button,'pointerup',()=>keys.delete(key));
-    listen(button,'pointercancel',()=>keys.delete(key));
+  const gestures=new Map();
+  const joystick={x:0,z:0};
+  function clearControls(){
+    keys.clear();
+    gestures.clear();
+    joystick.x=0;
+    joystick.z=0;
   }
-  let drag=null;
+  listen(window,'blur',clearControls);
   const ray=new THREE.Raycaster();
   listen(canvas,'pointerdown',event=>{
-    if(paused||drag||event.button!==0)return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY,yaw,pitch,moved:false};
+    if(paused||event.button!==0)return;
+    const rect=canvas.getBoundingClientRect();
+    const type=event.pointerType==='touch' && event.clientX<rect.left+rect.width*.5?'move':'look';
+    if([...gestures.values()].some(gesture=>gesture.type===type))return;
+    gestures.set(event.pointerId,{type,x:event.clientX,y:event.clientY,yaw,pitch,moved:false});
     canvas.setPointerCapture(event.pointerId);
   });
   listen(canvas,'pointermove',event=>{
-    if(!drag||drag.id!==event.pointerId||paused)return;
-    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-    if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;
-    if(drag.moved){
-      yaw=drag.yaw-dx*.006;
-      pitch=clamp(drag.pitch+dy*.004,-.13,.8);
+    const gesture=gestures.get(event.pointerId);
+    if(!gesture||paused)return;
+    const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+    if(Math.hypot(dx,dy)>8)gesture.moved=true;
+    if(gesture.type==='move'){
+      const distance=Math.hypot(dx,dy);
+      const strength=clamp((distance-8)/58,0,1);
+      joystick.x=distance?dx/distance*strength:0;
+      joystick.z=distance?dy/distance*strength:0;
+    }else if(gesture.moved){
+      yaw=gesture.yaw-dx*.006;
+      pitch=clamp(gesture.pitch+dy*.004,-.13,.8);
     }
   });
   listen(canvas,'pointerup',event=>{
-    if(!drag||drag.id!==event.pointerId)return;
-    const select=!drag.moved&&!paused;drag=null;
+    const gesture=gestures.get(event.pointerId);
+    if(!gesture)return;
+    gestures.delete(event.pointerId);
+    if(gesture.type==='move'){joystick.x=0;joystick.z=0;}
+    const select=!gesture.moved&&!paused;
     if(!select)return;
     const rect=canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2),camera);
@@ -218,23 +227,29 @@ export async function startGallery(items,onSelect,onGreeting){
     if(treeHit && (!hit || treeHit.distance<hit.distance)){onGreeting();return;}
     if(hit && Math.abs(exhibits[hit.object.userData.index].level*4.8-player.position.y)<1.1)onSelect(hit.object.userData.index);
   });
-  listen(canvas,'lostpointercapture',()=>{drag=null;});
+  function cancelGesture(event){
+    const gesture=gestures.get(event.pointerId);
+    if(gesture?.type==='move'){joystick.x=0;joystick.z=0;}
+    gestures.delete(event.pointerId);
+  }
+  listen(canvas,'lostpointercapture',cancelGesture);
+  listen(canvas,'pointercancel',cancelGesture);
   listen(document,'visibilitychange',()=>{
-    if(document.hidden){keys.clear();drag=null;showFilm(null);}
+    if(document.hidden){clearControls();showFilm(null);}
   });
   let last=performance.now();
   renderer.setAnimationLoop(now=>{
     const dt=Math.min(.05,Math.max(0,(now-last)/1000));
     last=now;
     if(paused)return;
-    const x=Number(keys.has('d'))-Number(keys.has('a'));
-    const z=Number(keys.has('s'))-Number(keys.has('w'));
-    const next=Boolean(x||z);
-    const moving=next;
+    const x=clamp(Number(keys.has('d'))-Number(keys.has('a'))+joystick.x,-1,1);
+    const z=clamp(Number(keys.has('s'))-Number(keys.has('w'))+joystick.z,-1,1);
+    const strength=Math.min(1,Math.hypot(x,z));
+    const moving=strength>0;
     if(moving){
       move.set(x*Math.cos(yaw)+z*Math.sin(yaw),0,-x*Math.sin(yaw)+z*Math.cos(yaw)).normalize();
       const headingBefore=stairHeading(player.position);
-      advanceVisitor(player.position,move.x*dt*2.85,move.z*dt*2.85);
+      advanceVisitor(player.position,move.x*dt*2.85*strength,move.z*dt*2.85*strength);
       const headingAfter=stairHeading(player.position);
       if(headingBefore!==null && headingAfter!==null){
         const turn=headingAfter-headingBefore;
@@ -252,5 +267,5 @@ export async function startGallery(items,onSelect,onGreeting){
     placeCamera(dt);
     renderer.render(scene,camera);
   });
-  return {setPaused(value){paused=Boolean(value);keys.clear();drag=null;if(paused)showFilm(null);else resize();}};
+  return {setPaused(value){paused=Boolean(value);clearControls();if(paused)showFilm(null);else resize();}};
 }

@@ -23,9 +23,6 @@
 @media (pointer:coarse), (max-width:700px){
   #fullscreen-button{display:block;position:fixed;z-index:11;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));background:#30242ce8;color:#fff7e9;font-size:15px;padding:12px 18px;box-shadow:0 3px 12px #0006}
   #fullscreen-button[hidden]{display:none}
-  .pad{display:grid;position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));grid-template-columns:repeat(3,58px);gap:5px;touch-action:none;user-select:none}
-  .pad button{width:58px;height:58px;padding:0;border-radius:17px;background:#30242cdb;color:#fff7e9;font-size:21px;box-shadow:0 3px 12px #0006;touch-action:none;-webkit-user-select:none;user-select:none}
-  .pad button:active{background:#a34e64}
   #enable-audio{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));font-size:14px}
   #greeting .letter{font-size:16px;line-height:1.6}
 }
@@ -38,7 +35,7 @@
 <section class="intro"><div class="copy"><h1>Tabassum<br><i>muzeyi</i></h1><p>Ikki qavatda 26 ta surat va 6 ta video. Markazda qizil gilam. Ikkinchi qavatga chap tomondagi ikki zinadan biri orqali chiqing.</p><button id="enter">Muzeyga kirish</button><span class="hint" id="status" role="status"></span></div>
 <div class="wall"><figure><img src="assets/collection/photo-01-upright.jpg" alt="Birinchi surat"><figcaption>Birinchi surat</figcaption></figure></div></section>
 <footer><span>Foto va video ko‘rgazma</span><button class="plain" id="browse">Albomni ko‘rish</button></footer></main>
-<section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><button id="enable-audio" disabled>Ovozni yoqish ♪</button><div class="pad"><button data-key="w" aria-label="Oldinga">▲</button><button data-key="a" aria-label="Chapga">◀</button><button data-key="s" aria-label="Orqaga">▼</button><button data-key="d" aria-label="O‘ngga">▶</button></div></section>
+<section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><button id="enable-audio" disabled>Ovozni yoqish ♪</button></section>
 <dialog id="viewer" aria-label="Albom"><div id="media"></div><button id="close" aria-label="Yopish" autofocus>&times;</button></dialog>
 <dialog id="greeting" aria-labelledby="greeting-title"><div class="letter">
 <button id="close-greeting" aria-label="Закрыть поздравление" autofocus>&times;</button>
@@ -50,4 +47,4 @@
 <p>Я не забыл и про твоих двух младших братьев! Я не буду желать тебе стать для них самой лучшей старшей сестрой, ведь ты для них и так самая лучшая. Пусть вы встретите Новый год весело и дружно — только на этот раз без лимонного сока им в рот!</p>
 <p>Пусть этот год принесёт тебе счастье и приблизит ко всему, чего ты желаешь. С Новым годом!</p>
 </div></dialog>
-<script type="module" src="rotunda-app.js?v=fullscreen1"></script></body></html>
+<script type="module" src="rotunda-app.js?v=joystick1"></script></body></html>
