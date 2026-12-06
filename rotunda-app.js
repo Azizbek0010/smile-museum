@@ -163,7 +163,7 @@ byId('enter').onclick = async () => {
   byId('cover').hidden = true;
   try {
     if (!gallery) {
-      const {startGallery} = await import('./rotunda-scene.js?v=joystick1');
+      const {startGallery} = await import('./rotunda-scene.js?v=celebration1');
       gallery = await startGallery(exhibits, select, openGreeting);
     }
     gallery.setPaused(byId('museum').hidden || byId('viewer').open);

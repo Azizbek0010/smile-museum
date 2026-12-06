@@ -2,7 +2,9 @@ import {hallWidthScale,upperRadius} from './rotunda-layout.js?v=compact1';
 import * as THREE from 'three';
 import {buildRotunda} from './rotunda-building.js?v=sofa2';
 import {advanceVisitor,stairHeading} from './rotunda-walk.js?v=tree1';
-import {addPenguin} from './penguin.js';
+import {addPenguin} from './penguin.js?v=celebration1';
+import {addFloorRose} from './floor-rose.js?v=celebration1';
+import {createStars} from './museum-stars.js?v=celebration1';
 import {createSnow} from './snow.js?v=winter1';
 import {createPetals} from './petals.js?v=ground1';
 import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
@@ -22,6 +24,8 @@ export async function startGallery(items,onSelect,onGreeting){
     if(light.isPointLight){light.distance*=hallWidthScale;light.intensity*=hallWidthScale;}
   });
   const tree=addHolidayDecor(scene);
+  const updateRose=addFloorRose(scene);
+  const starHunt=createStars(scene,tree,onGreeting);
   const player=new THREE.Group();
   const welcomeIndex=items.findIndex(item=>item.src.endsWith('/film-05-upright.mp4'));
   const floorSize=13;
@@ -34,6 +38,7 @@ export async function startGallery(items,onSelect,onGreeting){
   player.rotation.y=entranceAngle;
   scene.add(player);
   const animateVisitor=addPenguin(player);
+  let danceTime=0;
   const ground=createGroundPetals(scene);
   const snow=createSnow(scene);
   const petals=createPetals(scene,17*hallWidthScale,-8.5*hallWidthScale,8.5*hallWidthScale,(x,z,c,s)=>ground.settle(x,z,0,c,s));
@@ -224,8 +229,14 @@ export async function startGallery(items,onSelect,onGreeting){
     ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2),camera);
     const treeHit=ray.intersectObject(tree,true)[0];
     const hit=ray.intersectObjects(targets,false)[0];
-    if(treeHit && (!hit || treeHit.distance<hit.distance)){onGreeting();return;}
-    if(hit && Math.abs(exhibits[hit.object.userData.index].level*4.8-player.position.y)<1.1)onSelect(hit.object.userData.index);
+    const starHit=ray.intersectObjects(starHunt.stars.filter(star=>star.visible),false)
+      .find(item=>Math.abs(item.object.userData.level*4.8-player.position.y)<1.1);
+    const penguinHit=ray.intersectObject(player,true)[0];
+    const nearest=Math.min(treeHit?.distance??Infinity,hit?.distance??Infinity,starHit?.distance??Infinity,penguinHit?.distance??Infinity);
+    if(starHit && starHit.distance===nearest){starHunt.collect(starHit.object);return;}
+    if(penguinHit && penguinHit.distance===nearest){danceTime=4;return;}
+    if(treeHit && treeHit.distance===nearest){onGreeting();return;}
+    if(hit && hit.distance===nearest && Math.abs(exhibits[hit.object.userData.index].level*4.8-player.position.y)<1.1)onSelect(hit.object.userData.index);
   });
   function cancelGesture(event){
     const gesture=gestures.get(event.pointerId);
@@ -247,6 +258,7 @@ export async function startGallery(items,onSelect,onGreeting){
     const strength=Math.min(1,Math.hypot(x,z));
     const moving=strength>0;
     if(moving){
+      danceTime=0;
       move.set(x*Math.cos(yaw)+z*Math.sin(yaw),0,-x*Math.sin(yaw)+z*Math.cos(yaw)).normalize();
       const headingBefore=stairHeading(player.position);
       advanceVisitor(player.position,move.x*dt*2.85*strength,move.z*dt*2.85*strength);
@@ -263,7 +275,11 @@ export async function startGallery(items,onSelect,onGreeting){
     fallingAbove.update(dt);
     petals.update(dt);
     ground.update(dt,player.position);
-    animateVisitor(dt,moving);
+    danceTime=Math.max(0,danceTime-dt);
+    starHunt.update(dt);
+    updateRose(dt,player.position.y);
+    const nearTree=player.position.y<1 && Math.hypot(player.position.x,player.position.z)<7;
+    animateVisitor(dt,moving,nearTree,danceTime>0);
     placeCamera(dt);
     renderer.render(scene,camera);
   });

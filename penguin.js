@@ -28,6 +28,22 @@ export function addPenguin(player) {
   }
   oval(head,beak,0,-.063,.301,.071,.044,.088);
   oval(head,beak,0,-.092,.292,.055,.025,.064);
+  const hat=new T.Group();
+  hat.name='Holiday hat';
+  hat.position.set(0,.255,-.015);
+  hat.rotation.z=-.12;
+  const hatFabric=material(0x9b243c);
+  const hatTrim=material(0xfff7e9);
+  const crown=new T.Mesh(new T.ConeGeometry(.31,.48,32),hatFabric);
+  crown.position.y=.23;
+  crown.rotation.z=.16;
+  hat.add(crown);
+  const brim=new T.Mesh(new T.TorusGeometry(.285,.045,12,40),hatTrim);
+  brim.rotation.x=Math.PI/2;
+  hat.add(brim);
+  oval(hat,hatTrim,-.038,.48,0,.075,.075,.075);
+  hat.visible=false;
+  head.add(hat);
   const collar=new T.Mesh(new T.TorusGeometry(.263,.041,14,60),scarf);
   collar.position.y=.765;collar.rotation.x=Math.PI/2;body.add(collar);
   oval(body,scarf,-.188,.69,-.215,.057,.12,.035,-.24);
@@ -41,13 +57,18 @@ export function addPenguin(player) {
     oval(foot,beak,0,0,.058,.12,.052,.163,-side*.04);
     feet.push(foot);
   }
-  let phase=0,weight=0;
-  return (dt,moving)=>{
+  let phase=0,weight=0,wasNearTree=false,waveTime=0;
+  return (dt,moving,nearTree=false,dancing=false)=>{
+    if(nearTree&&!wasNearTree)waveTime=2.8;
+    if(!nearTree)waveTime=0;
+    wasNearTree=nearTree;
+    waveTime=Math.max(0,waveTime-dt);
+    hat.visible=nearTree;
     weight=T.MathUtils.damp(weight,moving?1:0,10,dt);
-    phase+=dt*(1.8+8*weight);
+    phase+=dt*(dancing?8:1.8+8*weight);
     const sway=Math.sin(phase)*weight;
-    body.rotation.z=.095*sway;
-    body.position.y=.009*Math.sin(phase)*(1-weight)+.035*Math.abs(sway);
+    body.rotation.z=dancing ? .2*Math.sin(phase) : .095*sway;
+    body.position.y=dancing ? .04+.07*Math.abs(Math.sin(phase)) : .009*Math.sin(phase)*(1-weight)+.035*Math.abs(sway);
     head.rotation.z=-body.rotation.z*.48;
     for(let i=0;i<2;i++){
       const sign=i===0?-1:1;
@@ -56,6 +77,13 @@ export function addPenguin(player) {
       feet[i].rotation.x=.29*sign*sway;
       feet[i].position.z=.083*sign*sway;
       feet[i].position.y=.064+.063*Math.max(0,sign*sway);
+      if(dancing){
+        wings[i].rotation.z=sign*(1.05+.25*Math.sin(phase+sign));
+        feet[i].rotation.x=.32*sign*Math.sin(phase);
+        feet[i].position.y=.064+.08*Math.max(0,sign*Math.sin(phase));
+      }else if(i===1 && waveTime>0){
+        wings[i].rotation.z=1.05+.25*Math.sin(phase*3);
+      }
     }
   };
 }

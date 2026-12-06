@@ -13,6 +13,7 @@
 #greeting p{margin:0 0 1em;white-space:pre-line}
 #close-greeting{position:absolute;right:24px;top:62px;background:#fff3d8d9;color:#713345;font:28px/1 sans-serif;padding:4px 9px}
 #enable-audio{position:absolute;z-index:2;right:18px;top:18px;background:#3c272de8;color:#fff7e6;box-shadow:0 3px 16px #0005}
+#stars-progress{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));padding:8px 13px;border-radius:18px;background:#30242cdb;color:#ffe2a1;font:15px/1.2 Georgia,serif;pointer-events:none}
 #rotate-notice{display:none}
 #fullscreen-button{display:none}
 #fullscreen-help{width:min(420px,90vw);background:#fcf6e9;color:#463128;border:0;border-radius:18px;padding:24px;line-height:1.6}
@@ -35,7 +36,7 @@
 <section class="intro"><div class="copy"><h1>Tabassum<br><i>muzeyi</i></h1><p>Ikki qavatda 26 ta surat va 6 ta video. Markazda qizil gilam. Ikkinchi qavatga chap tomondagi ikki zinadan biri orqali chiqing.</p><button id="enter">Muzeyga kirish</button><span class="hint" id="status" role="status"></span></div>
 <div class="wall"><figure><img src="assets/collection/photo-01-upright.jpg" alt="Birinchi surat"><figcaption>Birinchi surat</figcaption></figure></div></section>
 <footer><span>Foto va video ko‘rgazma</span><button class="plain" id="browse">Albomni ko‘rish</button></footer></main>
-<section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><button id="enable-audio" disabled>Ovozni yoqish ♪</button></section>
+<section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><span id="stars-progress" role="status">Yulduzlar ★ 0 / 3</span><button id="enable-audio" disabled>Ovozni yoqish ♪</button></section>
 <dialog id="viewer" aria-label="Albom"><div id="media"></div><button id="close" aria-label="Yopish" autofocus>&times;</button></dialog>
 <dialog id="greeting" aria-labelledby="greeting-title"><div class="letter">
 <button id="close-greeting" aria-label="Закрыть поздравление" autofocus>&times;</button>
@@ -47,4 +48,4 @@
 <p>Я не забыл и про твоих двух младших братьев! Я не буду желать тебе стать для них самой лучшей старшей сестрой, ведь ты для них и так самая лучшая. Пусть вы встретите Новый год весело и дружно — только на этот раз без лимонного сока им в рот!</p>
 <p>Пусть этот год принесёт тебе счастье и приблизит ко всему, чего ты желаешь. С Новым годом!</p>
 </div></dialog>
-<script type="module" src="rotunda-app.js?v=joystick1"></script></body></html>
+<script type="module" src="rotunda-app.js?v=celebration1"></script></body></html>
