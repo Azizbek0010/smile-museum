@@ -38,16 +38,27 @@ export function createStars(scene,tree,room,onComplete){
   room.traverse(object=>{if(object.isLight)roomLights.push({light:object,intensity:object.intensity});});
   const lights=new THREE.Group();
   tree.add(lights);
-  const colors=[0xff4356,0xffdb57,0x5bded0,0xf783dc,0x8eaaff];
-  const lightGeometry=new THREE.SphereGeometry(.10,8,6);
-  const bulbs=[];
-  for(let i=0;i<48;i++){
-    const height=.65+(i%10)*.61,angle=i*2.399;
-    const radius=2.3*(1-height/8);
-    const bulb=new THREE.Mesh(lightGeometry,new THREE.MeshBasicMaterial({color:colors[i%colors.length]}));
-    bulb.position.set(Math.sin(angle)*radius,height,Math.cos(angle)*radius);
-    lights.add(bulb);bulbs.push(bulb);
+  const colors=[0xff4356,0xffdb57,0x5bded0,0xf783dc,0x8eaaff,0xff913f,0x8ff271];
+  const bulbCount=220;
+  const lightGeometry=new THREE.SphereGeometry(.085,8,6);
+  const bulbs=new THREE.InstancedMesh(lightGeometry,new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),bulbCount);
+  bulbs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  bulbs.frustumCulled=false;
+  const bulbPositions=[];
+  const bulbTransform=new THREE.Object3D(),bulbColor=new THREE.Color();
+  for(let i=0;i<bulbCount;i++){
+    const height=.58+6.25*(i+.5)/bulbCount,angle=i*2.399;
+    const radius=2.42*(1-height/8);
+    const position=new THREE.Vector3(Math.sin(angle)*radius,height,Math.cos(angle)*radius);
+    bulbPositions.push(position);
+    bulbTransform.position.copy(position);
+    bulbTransform.updateMatrix();
+    bulbs.setMatrixAt(i,bulbTransform.matrix);
+    bulbs.setColorAt(i,bulbColor.setHex(colors[i%colors.length]));
   }
+  bulbs.instanceMatrix.needsUpdate=true;
+  bulbs.instanceColor.needsUpdate=true;
+  lights.add(bulbs);
   const starShape=new THREE.Shape();
   for(let i=0;i<10;i++){
     const a=Math.PI/2+i*Math.PI/5,r=i%2===0?.46:.20;
@@ -59,6 +70,8 @@ export function createStars(scene,tree,room,onComplete){
   topper.position.y=7.45;lights.add(topper);
   const glow=new THREE.PointLight(0xffc777,0,16);
   glow.position.y=4;lights.add(glow);
+  const upperGlow=new THREE.PointLight(0xffe8a5,0,10);
+  upperGlow.position.y=7.4;lights.add(upperGlow);
   lights.visible=false;
   const music=new Audio('assets/newyear-celebration.mp3');
   music.preload='auto';
@@ -115,12 +128,20 @@ export function createStars(scene,tree,room,onComplete){
     if(dim<1)return;
     lights.visible=true;
     glow.intensity=2.3+1.2*Math.sin(time*2.8);
+    glow.color.setHex(colors[Math.floor(time*.7)%colors.length]);
+    upperGlow.intensity=1.5+.8*(1+Math.sin(time*3))/2;
     topper.material.color.setHSL(.12+.025*Math.sin(time*3),1,.7);
-    for(let i=0;i<bulbs.length;i++){
-      const bulb=bulbs[i];
-      bulb.material.color.setHex(colors[(i+Math.floor(time*2))%colors.length]);
-      bulb.scale.setScalar(.65+.35*(1+Math.sin(time*5+i*1.4))/2);
+    for(let i=0;i<bulbCount;i++){
+      const cycle=Math.floor(time*(.45+(i%7)*.09)+i*.17);
+      const brightness=.55+.45*(1+Math.sin(time*(2.3+(i%5)*.35)+i*1.4))/2;
+      bulbs.setColorAt(i,bulbColor.setHex(colors[(i+cycle)%colors.length]).multiplyScalar(brightness));
+      bulbTransform.position.copy(bulbPositions[i]);
+      bulbTransform.scale.setScalar(.8+.3*brightness);
+      bulbTransform.updateMatrix();
+      bulbs.setMatrixAt(i,bulbTransform.matrix);
     }
+    bulbs.instanceColor.needsUpdate=true;
+    bulbs.instanceMatrix.needsUpdate=true;
   }
   function setPaused(value){
     paused=value;

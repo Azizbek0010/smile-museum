@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {buildRotunda} from './rotunda-building.js?v=sofa2';
 import {advanceVisitor,stairHeading} from './rotunda-walk.js?v=tree1';
 import {addPenguin} from './penguin.js?v=party1';
-import {createStars} from './museum-stars.js?v=stars2';
+import {createStars} from './museum-stars.js?v=lights1';
 import {createSnow} from './snow.js?v=winter1';
 import {createPetals} from './petals.js?v=ground1';
 import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
