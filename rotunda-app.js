@@ -150,7 +150,6 @@ viewer.addEventListener('touchend',event=>{
 },{passive:true});
 byId('browse').onclick = () => select(0);
 byId('leave').onclick = () => {
-  liveTracker.stop();
   gallery?.setPaused(true);
   byId('museum').hidden = true;
   byId('cover').hidden = false;
@@ -164,14 +163,13 @@ byId('enter').onclick = async () => {
   byId('cover').hidden = true;
   try {
     if (!gallery) {
-      const {startGallery} = await import('./rotunda-scene.js?v=livetesting1');
-      gallery = await startGallery(exhibits, select, openGreeting, liveTracker);
+      const {startGallery} = await import('./rotunda-scene.js?v=entryonly1');
+      gallery = await startGallery(exhibits, select, openGreeting);
     }
     gallery.setPaused(byId('museum').hidden || byId('viewer').open);
   } catch(error) {
     console.error(error);
-    liveTracker.stop();
-    byId('leave').click();
+      byId('leave').click();
     byId('status').textContent = '3D zal ochilmadi. Surat va videolarni albomda ko‘rishingiz mumkin.';
   } finally {enter.disabled = false;}
 };
@@ -201,109 +199,26 @@ async function deviceModel(){
   if(model==='K' || model.toLowerCase()==='wv' || /[\x00-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(model))return '';
   return model.slice(0,80);
 }
-function createLiveTracker(){
-  const panels=[...document.querySelectorAll('[data-sharing-panel]')];
-  let enabled=false,session=null,endpoint='',position=null,timer=null,inFlight=false,generation=0,positionAbort=null;
-  function show(message,canStop){
-    for(const panel of panels){
-      panel.hidden=false;
-      panel.querySelector('[data-sharing-text]').textContent=message;
-      panel.querySelector('[data-sharing-stop]').hidden=!canStop;
-    }
-  }
-  function revoke(url,secret){
-    if(!url || !secret)return;
-    fetch(url+'/stop',{
-      method:'POST',credentials:'omit',keepalive:true,
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+secret},
-      body:'{}'
-    }).catch(()=>{});
-  }
-  function stop(message='Kuzatish to‘xtatildi'){
-    if(!enabled && !session)return;
-    enabled=false;
-    generation++;
-    if(timer){clearInterval(timer);timer=null;}
-    if(positionAbort){positionAbort.abort();positionAbort=null;}
-    const oldSession=session;
-    session=null;
-    revoke(endpoint,oldSession);
-    endpoint='';
-    position=null;
-    show(message,false);
-  }
-  async function transmit(){
-    if(!enabled || !session || !position || inFlight)return;
-    const requestGeneration=generation;
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),6000);
-    positionAbort=controller;
-    inFlight=true;
-    try{
-      const response=await fetch(endpoint+'/position',{
-        method:'POST',credentials:'omit',cache:'no-store',signal:controller.signal,
-        headers:{'Content-Type':'application/json','Authorization':'Bearer '+session},
-        body:JSON.stringify(position)
-      });
-      if(!response.ok)throw new Error('Position request failed');
-    }catch(error){
-      if(enabled && requestGeneration===generation)stop('Aloqa uzildi. Kuzatish to‘xtatildi');
-    }finally{
-      clearTimeout(timeout);
-      if(positionAbort===controller)positionAbort=null;
-      inFlight=false;
-    }
-  }
-  async function start(){
-    enabled=true;
-    const requestGeneration=++generation;
-    show('Kuzatish ulanmoqda',true);
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),12000);
-    try{
-      const configResponse=await fetch('./entry-config.json',{cache:'no-store',credentials:'omit',signal:controller.signal});
-      if(!configResponse.ok)throw new Error('Missing configuration');
-      const config=await configResponse.json();
-      if(!enabled || generation!==requestGeneration)return;
-      if(!config.endpoint || !/^https:\/\//.test(config.endpoint))throw new Error('Invalid endpoint');
-      const url=config.endpoint.replace(/\/$/,'');
-      const device=deviceType();
-      const model=(device==='phone' || device==='tablet')?await deviceModel():'';
-      if(!enabled || generation!==requestGeneration)return;
-      const payload=model?{device,model,live:true}:{device,live:true};
-      const response=await fetch(url+'/entry',{
-        method:'POST',credentials:'omit',signal:controller.signal,
-        headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
-      });
-      if(!response.ok)throw new Error('Entry request failed');
-      const data=await response.json();
-      if(typeof data.session!=='string' || !/^[A-Za-z0-9_-]{20,200}$/.test(data.session))throw new Error('Invalid session');
-      if(!enabled || generation!==requestGeneration){revoke(url,data.session);return;}
-      endpoint=url;
-      session=data.session;
-      show('Kuzatish yoqilgan',true);
-      timer=setInterval(transmit,500);
-      transmit();
-    }catch(error){
-      if(enabled && requestGeneration===generation)stop('Aloqa uzildi. Kuzatish to‘xtatildi');
-    }finally{clearTimeout(timeout);}
-  }
-  for(const panel of panels)panel.querySelector('[data-sharing-stop]').onclick=()=>stop();
-  window.addEventListener('pagehide',()=>stop());
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-  return {
-    start,stop,
-    setPosition(value){
-      if(enabled && Number.isFinite(value.x) && Number.isFinite(value.y) && Number.isFinite(value.z)){
-        position={x:value.x,y:value.y,z:value.z};
-      }
-    }
-  };
+async function notifyEntry(){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+    const configResponse=await fetch('./entry-config.json',{cache:'no-store',credentials:'omit',signal:controller.signal});
+    if(!configResponse.ok)throw new Error('Missing configuration');
+    const config=await configResponse.json();
+    if(!config.endpoint || !/^https:\/\//.test(config.endpoint))throw new Error('Invalid endpoint');
+    const device=deviceType();
+    const model=(device==='phone' || device==='tablet')?await deviceModel():'';
+    await fetch(config.endpoint.replace(/\/$/,'')+'/entry',{
+      method:'POST',credentials:'omit',signal:controller.signal,
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(model?{device,model}:{device})
+    });
+  }catch(error){console.warn('Entry notification unavailable');}
+  finally{clearTimeout(timeout);}
 }
-const liveTracker=createLiveTracker();
 byId('entry-continue').onclick=()=>{
   byId('entry-notice').close();
-  liveTracker.start();
+  notifyEntry();
   byId('enter').click();
 };
 byId('entry-decline').onclick=()=>{
