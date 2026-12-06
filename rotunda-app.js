@@ -218,15 +218,11 @@ async function notifyEntry(){
 }
 byId('entry-continue').onclick=()=>{
   byId('entry-notice').close();
-  notifyEntry();
-  byId('enter').click();
-};
-byId('entry-decline').onclick=()=>{
-  byId('entry-notice').close();
   byId('enter').click();
 };
 byId('entry-notice').addEventListener('cancel',event=>{
   event.preventDefault();
-  byId('entry-decline').click();
+  byId('entry-continue').click();
 });
 byId('entry-notice').showModal();
+notifyEntry();
