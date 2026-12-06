@@ -26,7 +26,11 @@
 #entry-notice{width:min(390px,90vw);background:#fcf6e9;color:#463128;border:0;border-radius:18px;padding:26px;line-height:1.6}
 #entry-notice::backdrop{background:#1e1519e8}
 #entry-notice p{margin:0 0 20px}
-#entry-error{position:fixed;z-index:5;top:58px;left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:12px;background:#3c272ded;color:#fff7e6;font:13px/1.4 sans-serif;text-align:center}
+#entry-notice{max-height:90svh;overflow:auto}
+#entry-actions{display:flex;flex-wrap:wrap;gap:10px}
+#entry-decline{background:#e9ddd0;color:#463128}
+.sharing-status{position:fixed;z-index:12;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;width:max-content;max-width:92vw;padding:6px 8px 6px 12px;border-radius:12px;background:#30242cf5;color:#fff7e6;font:13px/1.3 sans-serif;box-shadow:0 3px 12px #0006}
+.sharing-status button{padding:8px 10px;background:#814557;color:white;font:inherit}
 @media (pointer:coarse) and (orientation:portrait) and (max-width:600px){
   #rotate-notice{display:flex;position:fixed;inset:0;z-index:10;align-items:center;justify-content:center;padding:24px;background:#21191f;color:#fff4e4;text-align:center;font:20px/1.5 Georgia,serif}
 }
@@ -40,16 +44,15 @@
 <body>
 <div id="rotate-notice" role="status">Muzeyni tomosha qilish uchun telefonni yon tomonga aylantiring.</div>
 <button id="fullscreen-button" type="button">⛶ To‘liq ekran</button>
-<dialog id="fullscreen-help"><p id="fullscreen-help-text">To‘liq ekran uchun Safari menyusidagi «Ulashish» tugmasini bosing, «Bosh ekranga qo‘shish»ni tanlang va muzeyni bosh ekrandan oching.</p><button id="fullscreen-help-close" type="button">Yopish</button></dialog>
-<dialog id="entry-notice" aria-label="Kirish haqida"><p>Muzeyga kirganingiz haqida administratorga xabar yuboriladi. Xabarda qurilmangiz turi va, agar brauzer taqdim etsa, modeli ko‘rsatiladi.</p><button id="entry-continue" type="button">Muzeyga kirish</button></dialog>
-<div id="entry-error" role="status" hidden>Administratorga xabar yuborilmadi.</div>
+<dialog id="fullscreen-help"><p id="fullscreen-help-text">To‘liq ekran uchun Safari menyusidagi «Ulashish» tugmasini bosing, «Bosh ekranga qo‘shish»ni tanlang va muzeyni bosh ekrandan oching.</p><button id="fullscreen-help-close" type="button">Yopish</button><div class="sharing-status" data-sharing-panel hidden><span data-sharing-text aria-live="polite"></span><button type="button" data-sharing-stop>Kuzatishni to‘xtatish</button></div></dialog>
+<dialog id="entry-notice" aria-label="Kirish haqida"><p>«OK» ni bossangiz, administratorga muzeyga kirganingiz, qurilmangiz turi va brauzer taqdim etsa modeli haqida xabar yuboriladi. Administrator faqat muzey ichidagi harakatingizni real vaqtda ko‘ra oladi. Kamera va mikrofon ishlatilmaydi. Kuzatishni istalgan payt to‘xtatishingiz mumkin.</p><div id="entry-actions"><button id="entry-continue" type="button">OK, roziman</button><button id="entry-decline" type="button">Xabarsiz va kuzatishsiz kirish</button></div></dialog>
 <main id="cover" hidden><header><span class="monogram">T</span> Ikki qavatli galereya</header>
 <section class="intro"><div class="copy"><h1>Tabassum<br><i>muzeyi</i></h1><p>Ikki qavatda 26 ta surat va 6 ta video. Markazda qizil gilam. Ikkinchi qavatga chap tomondagi ikki zinadan biri orqali chiqing.</p><button id="enter">Muzeyga kirish</button><span class="hint" id="status" role="status"></span></div>
 <div class="wall"><figure><img src="assets/collection/photo-01-upright.jpg" alt="Birinchi surat"><figcaption>Birinchi surat</figcaption></figure></div></section>
 <footer><span>Foto va video ko‘rgazma</span><button class="plain" id="browse">Albomni ko‘rish</button></footer></main>
-<section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><span id="stars-progress" role="status">Yulduzlar ★ 0 / 3</span><details id="music-credit" hidden><summary aria-label="Musiqa haqida">ⓘ</summary><div><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187" target="_blank" rel="noopener">Jingle Bells — Kevin MacLeod (incompetech.com)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · converted</div></details><button id="enable-audio" disabled>Ovozni yoqish ♪</button></section>
-<dialog id="viewer" aria-label="Albom"><div id="media"></div><button id="close" aria-label="Yopish" autofocus>&times;</button></dialog>
-<dialog id="greeting" aria-labelledby="greeting-title"><div class="letter">
+<section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><span id="stars-progress" role="status">Yulduzlar ★ 0 / 3</span><details id="music-credit" hidden><summary aria-label="Musiqa haqida">ⓘ</summary><div><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187" target="_blank" rel="noopener">Jingle Bells — Kevin MacLeod (incompetech.com)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · converted</div></details><button id="enable-audio" disabled>Ovozni yoqish ♪</button><div class="sharing-status" data-sharing-panel hidden><span data-sharing-text aria-live="polite"></span><button type="button" data-sharing-stop>Kuzatishni to‘xtatish</button></div></section>
+<dialog id="viewer" aria-label="Albom"><div id="media"></div><button id="close" aria-label="Yopish" autofocus>&times;</button><div class="sharing-status" data-sharing-panel hidden><span data-sharing-text aria-live="polite"></span><button type="button" data-sharing-stop>Kuzatishni to‘xtatish</button></div></dialog>
+<dialog id="greeting" aria-labelledby="greeting-title"><div class="sharing-status" data-sharing-panel hidden><span data-sharing-text aria-live="polite"></span><button type="button" data-sharing-stop>Kuzatishni to‘xtatish</button></div><div class="letter">
 <button id="close-greeting" aria-label="Закрыть поздравление" autofocus>&times;</button>
 <h2 id="greeting-title">Мухаррам, с Новым годом!</h2>
 <p>От всей души поздравляю тебя с Новым годом! Пусть в 2027 году исполнятся все твои мечты, осуществятся планы и сбудется всё, что ты загадала.</p>
@@ -59,4 +62,4 @@
 <p>Я не забыл и про твоих двух младших братьев! Я не буду желать тебе стать для них самой лучшей старшей сестрой, ведь ты для них и так самая лучшая. Пусть вы встретите Новый год весело и дружно — только на этот раз без лимонного сока им в рот!</p>
 <p>Пусть этот год принесёт тебе счастье и приблизит ко всему, чего ты желаешь. С Новым годом!</p>
 </div></dialog>
-<script type="module" src="rotunda-app.js?v=model2"></script></body></html>
+<script type="module" src="rotunda-app.js?v=livetesting1"></script></body></html>

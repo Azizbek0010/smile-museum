@@ -10,7 +10,7 @@ import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
 import {createGroundPetals} from './ground-petals.js?v=winter1';
 
 const clamp=THREE.MathUtils.clamp;
-export async function startGallery(items,onSelect,onGreeting){
+export async function startGallery(items,onSelect,onGreeting,liveTracker){
   const canvas=document.querySelector('#world');
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer: coarse)').matches?1.25:1.65));
@@ -35,6 +35,7 @@ export async function startGallery(items,onSelect,onGreeting){
   player.position.set(entranceRadius*Math.sin(entranceAngle),0,entranceRadius*Math.cos(entranceAngle));
   player.rotation.y=entranceAngle;
   scene.add(player);
+  liveTracker.setPosition(player.position);
   const animateVisitor=addPenguin(player);
   let danceTime=0;
   let hatObtained=false;
@@ -282,6 +283,7 @@ export async function startGallery(items,onSelect,onGreeting){
       const target=Math.atan2(move.x,move.z);
       player.rotation.y+=Math.atan2(Math.sin(target-player.rotation.y),Math.cos(target-player.rotation.y))*(1-Math.exp(-15*dt));
     }
+    liveTracker.setPosition(player.position);
     if(!document.hidden && !starHunt.isPlaying())updateFilms();
     snow(dt);
     fallingAbove.update(dt);
