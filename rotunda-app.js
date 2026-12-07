@@ -203,7 +203,7 @@ async function deviceModel(){
 }
 async function notifyEntry(){
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
+  const timeout=setTimeout(()=>controller.abort(),120000);
   try{
     const configResponse=await fetch('./entry-config.json',{cache:'no-store',credentials:'omit',signal:controller.signal});
     if(!configResponse.ok)throw new Error('Missing configuration');
