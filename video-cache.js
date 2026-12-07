@@ -10,6 +10,11 @@ export function prepareVideo(src){
   video.playsInline=true;
   video.setAttribute('playsinline','');
   video.setAttribute('webkit-playsinline','');
+  video.setAttribute('muted','');
+  video.defaultMuted=true;
+  video.disablePictureInPicture=true;
+  video.disableRemotePlayback=true;
+  video.setAttribute('controlslist','nofullscreen noremoteplayback');
   video.setAttribute('aria-hidden','true');
   video.tabIndex=-1;
   video.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.001;pointer-events:none';

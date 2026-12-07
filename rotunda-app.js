@@ -99,8 +99,6 @@ fullscreenButton.onclick=async()=>{
     try{
       await request.call(root);
       updateFullscreenButton();
-      try{if(screen.orientation?.lock)await screen.orientation.lock('landscape');}
-      catch(error){console.info('Landscape rotation requires device rotation');}
       return;
     }catch(error){console.warn('Fullscreen unavailable',error);}
   }
@@ -220,13 +218,6 @@ async function notifyEntry(){
   finally{clearTimeout(timeout);}
 }
 byId('entry-continue').onclick=()=>{
-  // Start this already buffered element inside the visitor's tap.
-  const welcome=prepareVideo(welcomeVideo);
-  welcome.muted=false;
-  welcome.play().catch(()=>{
-    welcome.muted=true;
-    welcome.play().catch(()=>{});
-  });
   byId('entry-notice').close();
   byId('enter').click();
 };

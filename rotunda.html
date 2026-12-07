@@ -59,7 +59,16 @@
 <p>Я не забыл и про твоих двух младших братьев! Я не буду желать тебе стать для них самой лучшей старшей сестрой, ведь ты для них и так самая лучшая. Пусть вы встретите Новый год весело и дружно — только на этот раз без лимонного сока им в рот!</p>
 <p>Пусть этот год принесёт тебе счастье и приблизит ко всему, чего ты желаешь. С Новым годом!</p>
 </div></dialog>
-<script type="module" src="rotunda-app.js?v=mobile2"></script></body></html>
+<style>
+dialog{max-height:90vh}
+#viewer #media :is(img,video){max-height:90vh}
+.museum-dialog-fallback:not([open]){display:none}
+.museum-dialog-fallback[open]{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;z-index:100;max-height:90vh;overflow:auto;box-shadow:0 0 0 100vmax #21191fe8}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px){
+  #rotate-notice{inset:auto 12px 12px;z-index:6;padding:8px 12px;border-radius:12px;font:13px/1.4 sans-serif;background:#21191fdd;pointer-events:none}
+}
+</style>
+<script src="museum-loader.js?v=compat1" defer></script></body></html>
 
 
 

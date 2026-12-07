@@ -13,7 +13,7 @@ import {prepareVideo} from './video-cache.js?v=mobile2';
 const clamp=THREE.MathUtils.clamp;
 export async function startGallery(items,onSelect,onGreeting){
   const canvas=document.querySelector('#world');
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:!matchMedia('(pointer: coarse)').matches,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer: coarse)').matches?1.25:1.65));
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x32262a);
