@@ -174,49 +174,6 @@ byId('enter').onclick = async () => {
     byId('status').textContent = '3D zal ochilmadi. Surat va videolarni albomda ko‘rishingiz mumkin.';
   } finally {enter.disabled = false;}
 };
-function deviceType(){
-  const userAgent=navigator.userAgent;
-  if(/iPad/i.test(userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1))return 'tablet';
-  if(/Android/i.test(userAgent) && !/Mobile/i.test(userAgent))return 'tablet';
-  if(/Android|iPhone|iPod/i.test(userAgent))return 'phone';
-  return userAgent?'computer':'unknown';
-}
-async function deviceModel(){
-  let model='';
-  if(navigator.userAgentData?.getHighEntropyValues){
-    let timer;
-    try{
-      const info=await Promise.race([
-        navigator.userAgentData.getHighEntropyValues(['model']),
-        new Promise(resolve=>{timer=setTimeout(()=>resolve({}),4000);})
-      ]);
-      model=typeof info.model==='string'?info.model.trim():'';
-    }catch(error){}finally{clearTimeout(timer);}
-  }
-  if(!model){
-    const match=navigator.userAgent.match(/Android\s[^;)]*;\s*([^;)]+)/i);
-    if(match)model=match[1].replace(/\s+Build\/.*$/i,'').trim();
-  }
-  if(model==='K' || model.toLowerCase()==='wv' || /[\x00-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(model))return '';
-  return model.slice(0,80);
-}
-async function notifyEntry(){
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),120000);
-  try{
-    const configResponse=await fetch('./entry-config.json',{cache:'no-store',credentials:'omit',signal:controller.signal});
-    if(!configResponse.ok)throw new Error('Missing configuration');
-    const config=await configResponse.json();
-    if(!config.endpoint || !/^https:\/\//.test(config.endpoint))throw new Error('Invalid endpoint');
-    const device=deviceType();
-    const model=(device==='phone' || device==='tablet')?await deviceModel():'';
-    await fetch(config.endpoint.replace(/\/$/,'')+'/entry',{
-      method:'POST',credentials:'omit',signal:controller.signal,
-      headers:{'Content-Type':'application/json'},body:JSON.stringify(model?{device,model}:{device})
-    });
-  }catch(error){console.warn('Entry notification unavailable');}
-  finally{clearTimeout(timeout);}
-}
 byId('entry-continue').onclick=()=>{
   byId('entry-notice').close();
   byId('enter').click();
@@ -226,4 +183,3 @@ byId('entry-notice').addEventListener('cancel',event=>{
   byId('entry-continue').click();
 });
 byId('entry-notice').showModal();
-notifyEntry();
