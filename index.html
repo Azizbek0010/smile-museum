@@ -1,3 +1,62 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta http-equiv="refresh" content="0; url=rotunda.html?v=entrynotice2"><title>Tabassum muzeyi</title></head>
-<body><a href="rotunda.html?v=entrynotice2">Muzeyni ochish</a></body></html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#282127"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Tabassum muzeyi | Yog‘och rotunda</title><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}</script><style>
+#viewer{padding:0;border:0;width:fit-content;max-width:94vw;max-height:94svh;background:transparent;overflow:hidden}
+#viewer #media :is(img,video){width:auto;height:auto;max-width:94vw;max-height:90svh;display:block;object-fit:contain}
+#viewer #close{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:#201b20cf;color:white;font:28px/1 sans-serif}
+#viewer #close:focus-visible{outline:2px solid white;outline-offset:-4px}
+#greeting{position:fixed;width:min(620px,94vw);max-height:90svh;overflow:auto;padding:0;border:0;background:#dfbd86;color:#3e2a20;box-shadow:0 25px 80px #160d0dbf}
+#greeting::backdrop{background:#1e1519c9}
+#greeting{scrollbar-width:none;-ms-overflow-style:none}
+#greeting::-webkit-scrollbar{display:none}
+#greeting .letter{position:relative;min-height:850px;padding:clamp(155px,27vw,210px) clamp(38px,10vw,86px) clamp(170px,29vw,230px);background:#ead09c url(assets/letter-parchment.png) center / 100% 100% no-repeat;font:17px/1.65 Georgia,serif}
+#greeting h2{font:normal 32px Georgia,serif;color:#713345;margin:0 34px 22px 0}
+#greeting p{margin:0 0 1em;white-space:pre-line}
+#close-greeting{position:absolute;right:24px;top:62px;background:#fff3d8d9;color:#713345;font:28px/1 sans-serif;padding:4px 9px}
+#enable-audio{position:absolute;z-index:2;right:18px;top:18px;background:#3c272de8;color:#fff7e6;box-shadow:0 3px 16px #0005}
+#music-credit{position:absolute;z-index:2;top:52px;left:max(16px,env(safe-area-inset-left));padding:5px 8px;border-radius:8px;background:#30242cdb;color:#fff4e5;font:11px/1.3 sans-serif}
+#music-credit summary{cursor:pointer;list-style:none;font-size:16px;line-height:1}
+#music-credit summary::-webkit-details-marker{display:none}
+#music-credit div{padding-top:8px}
+#music-credit a{color:inherit}
+#rotate-notice{display:none}
+#fullscreen-button{display:none}
+#fullscreen-help{width:min(420px,90vw);background:#fcf6e9;color:#463128;border:0;border-radius:18px;padding:24px;line-height:1.6}
+#fullscreen-help::backdrop{background:#1e1519cc}
+#entry-notice{width:min(390px,90vw);background:#fcf6e9;color:#463128;border:0;border-radius:18px;padding:26px;line-height:1.6}
+#entry-notice::backdrop{background:#1e1519e8}
+#entry-notice p{margin:0 0 20px}
+#entry-notice{max-height:90svh;overflow:auto}
+#entry-actions{display:flex;flex-wrap:wrap;gap:10px}
+#entry-decline{background:#e9ddd0;color:#463128}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px){
+  #rotate-notice{display:flex;position:fixed;inset:0;z-index:10;align-items:center;justify-content:center;padding:24px;background:#21191f;color:#fff4e4;text-align:center;font:20px/1.5 Georgia,serif}
+}
+@media (pointer:coarse), (max-width:700px){
+  #fullscreen-button{display:block;position:fixed;z-index:11;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));background:#30242ce8;color:#fff7e9;font-size:15px;padding:12px 18px;box-shadow:0 3px 12px #0006}
+  #fullscreen-button[hidden]{display:none}
+  #enable-audio{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));font-size:14px}
+  #greeting .letter{font-size:16px;line-height:1.6}
+}
+</style></head>
+<body>
+<div id="rotate-notice" role="status">Muzeyni tomosha qilish uchun telefonni yon tomonga aylantiring.</div>
+<button id="fullscreen-button" type="button">⛶ To‘liq ekran</button>
+<dialog id="fullscreen-help"><p id="fullscreen-help-text">To‘liq ekran uchun Safari menyusidagi «Ulashish» tugmasini bosing, «Bosh ekranga qo‘shishni tanlang va muzeyni bosh ekrandan oching.</p><button id="fullscreen-help-close" type="button">Yopish</button></dialog>
+<dialog id="entry-notice" aria-label="Kirish haqida"><p>С Новым годом, Мухаррам!</p><p>Administratorga muzeyga kirganingiz haqida xabar yuboriladi.</p><div id="entry-actions"><button id="entry-continue" type="button">Хорошо! Спасибо</button></div></dialog>
+<main id="cover" hidden><header><span class="monogram">T</span> Ikki qavatli galereya</header>
+<section class="intro"><div class="copy"><h1>Tabassum<br><i>muzeyi</i></h1><p>Ikki qavatda 26 ta surat va 6 ta video. Markazda qizil gilam. Ikkinchi qavatga chap tomondagi ikki zinadan biri orqali chiqing.</p><button id="enter">Muzeyga kirish</button><span class="hint" id="status" role="status"></span></div>
+<div class="wall"><figure><img src="assets/collection/photo-01-upright.jpg" alt="Birinchi surat"><figcaption>Birinchi surat</figcaption></figure></div></section>
+<footer><span>Foto va video ko‘rgazma</span><button class="plain" id="browse">Albomni ko‘rish</button></footer></main>
+<section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><details id="music-credit" hidden><summary aria-label="Musiqa haqida">ⓘ</summary><div><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187" target="_blank" rel="noopener">Jingle Bells — Kevin MacLeod (incompetech.com)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · converted</div></details><button id="enable-audio" disabled>Ovozni yoqish ♪</button></section>
+<dialog id="viewer" aria-label="Albom"><div id="media"></div><button id="close" aria-label="Yopish" autofocus>&times;</button></dialog>
+<dialog id="greeting" aria-labelledby="greeting-title"><div class="letter">
+<button id="close-greeting" aria-label="Закрыть поздравление" autofocus>&times;</button>
+<h2 id="greeting-title">Мухаррам, с Новым годом!</h2>
+<p>От всей души поздравляю тебя с Новым годом! Пусть в 2027 году исполнятся все твои мечты, осуществятся планы и сбудется всё, что ты загадала.</p>
+<p>Однажды ты рассказала, что у тебя есть одно тайное желание. Когда я спросил о нём, ты ответила, что не можешь рассказать, иначе оно не сбудется. Я очень хочу, чтобы это желание тоже обязательно исполнилось.</p>
+<p>Я верю в тебя и знаю, что ты сдашь IELTS на высокий балл, даже выше того, о котором мечтаешь, и поступишь в университет «Jahon tillari», куда так хочешь. Пусть каждый твой шаг приближает тебя к мечте, а родители всегда гордятся своей замечательной дочерью.</p>
+<p>Желаю тебе новых целей, ярких впечатлений и много поводов улыбаться. Верю, что однажды ты станешь стюардессой и увидишь множество стран, о которых мечтаешь. А ещё я уверен, что ты станешь самым замечательным блогером!</p>
+<p>Я не забыл и про твоих двух младших братьев! Я не буду желать тебе стать для них самой лучшей старшей сестрой, ведь ты для них и так самая лучшая. Пусть вы встретите Новый год весело и дружно — только на этот раз без лимонного сока им в рот!</p>
+<p>Пусть этот год принесёт тебе счастье и приблизит ко всему, чего ты желаешь. С Новым годом!</p>
+</div></dialog>
+<script type="module" src="rotunda-app.js?v=mobile2"></script></body></html>
