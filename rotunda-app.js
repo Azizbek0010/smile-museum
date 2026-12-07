@@ -1,5 +1,5 @@
 import {collection} from './collection.js?v=upright1';
-import {prepareVideo,videoSource,welcomeVideo} from './video-cache.js?v=mobile1';
+import {prepareVideo,videoSource,welcomeVideo,warmCollection} from './video-cache.js?v=mobile2';
 prepareVideo(welcomeVideo);
 const notes = {
   'Xotira 3': 'Bu quloqchalar bilan meni yana kuldirding.',
@@ -83,6 +83,7 @@ exhibits.push(...[
   }
 ]);
 
+warmCollection(exhibits);
 const byId = id => document.getElementById(id);
 let gallery, current = 0;
 const fullscreenButton=byId('fullscreen-button');
@@ -165,7 +166,7 @@ byId('enter').onclick = async () => {
   byId('cover').hidden = true;
   try {
     if (!gallery) {
-      const {startGallery} = await import('./rotunda-scene.js?v=playlist3');
+      const {startGallery} = await import('./rotunda-scene.js?v=mobile2');
       gallery = await startGallery(exhibits, select, openGreeting);
     }
     gallery.setPaused(byId('museum').hidden || byId('viewer').open);

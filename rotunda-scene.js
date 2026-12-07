@@ -8,7 +8,7 @@ import {createSnow} from './snow.js?v=winter1';
 import {createPetals} from './petals.js?v=ground1';
 import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
 import {createGroundPetals} from './ground-petals.js?v=winter1';
-import {prepareVideo} from './video-cache.js?v=mobile1';
+import {prepareVideo} from './video-cache.js?v=mobile2';
 
 const clamp=THREE.MathUtils.clamp;
 export async function startGallery(items,onSelect,onGreeting){
@@ -49,6 +49,7 @@ export async function startGallery(items,onSelect,onGreeting){
   const targets=[],exhibits=[];
   const films=[];
   let activeFilm=null;
+  let audioUnlocked=false;
   const loader=new THREE.TextureLoader();
   const brass=new THREE.MeshStandardMaterial({color:0xbc9152,metalness:.48,roughness:.48});
   const wood=new THREE.MeshStandardMaterial({color:0x492f29});
@@ -113,10 +114,11 @@ export async function startGallery(items,onSelect,onGreeting){
   function playFilm(film){
     film.pending=true;
     film.lastAttempt=performance.now();
-    film.video.muted=false;
+    film.video.muted=!audioUnlocked;
+    if(film.video.error)film.video.load();
     film.video.play().then(()=>{
       if(activeFilm===film){
-        document.querySelector('#enable-audio').hidden=true;
+        document.querySelector('#enable-audio').hidden=!film.video.muted;
         film.image.map=film.texture;
         film.image.needsUpdate=true;
       }
@@ -140,10 +142,10 @@ export async function startGallery(items,onSelect,onGreeting){
       if(distance<range){nearest=film;range=distance;}
     }
     if(nearest)prepareVideo(nearest.item.src);
-    if(range>=4)nearest=null;
+    if(range>=5.5)nearest=null;
     showFilm(nearest);
     if(nearest){
-      const volume=.8*clamp((4-range)/3,0,1);
+      const volume=.8*clamp((5.5-range)/4.5,0,1);
       nearest.video.volume=volume;
     }
   }
@@ -152,10 +154,19 @@ export async function startGallery(items,onSelect,onGreeting){
   const controller=new AbortController();
   const listen=(target,event,handler)=>target.addEventListener(event,handler,{signal:controller.signal});
   function unlockAudio(){
-    document.querySelector('#enable-audio').hidden=true;
-    if(activeFilm){
+    audioUnlocked=true;
+    if(activeFilm && !activeFilm.pending){
+      const film=activeFilm;
       activeFilm.video.muted=false;
-      if(activeFilm.video.paused)activeFilm.video.play().catch(()=>{});
+      film.video.play().then(()=>{
+        if(activeFilm===film)document.querySelector('#enable-audio').hidden=true;
+      }).catch(()=>{
+        if(activeFilm===film){
+          film.video.muted=true;
+          document.querySelector('#enable-audio').hidden=false;
+          film.video.play().catch(()=>{});
+        }
+      });
     }
   }
   listen(window,'pointerdown',unlockAudio);
