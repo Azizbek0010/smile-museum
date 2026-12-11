@@ -22,12 +22,6 @@
 #fullscreen-button{display:none}
 #fullscreen-help{width:min(420px,90vw);background:#fcf6e9;color:#463128;border:0;border-radius:18px;padding:24px;line-height:1.6}
 #fullscreen-help::backdrop{background:#1e1519cc}
-#entry-notice{width:min(390px,90vw);background:#fcf6e9;color:#463128;border:0;border-radius:18px;padding:26px;line-height:1.6}
-#entry-notice::backdrop{background:#1e1519e8}
-#entry-notice p{margin:0 0 20px}
-#entry-notice{max-height:90svh;overflow:auto}
-#entry-actions{display:flex;flex-wrap:wrap;gap:10px}
-#entry-decline{background:#e9ddd0;color:#463128}
 @media (pointer:coarse) and (orientation:portrait) and (max-width:600px){
   #rotate-notice{display:flex;position:fixed;inset:0;z-index:10;align-items:center;justify-content:center;padding:24px;background:#21191f;color:#fff4e4;text-align:center;font:20px/1.5 Georgia,serif}
 }
@@ -42,10 +36,9 @@
 <div id="rotate-notice" role="status">Muzeyni tomosha qilish uchun telefonni yon tomonga aylantiring.</div>
 <button id="fullscreen-button" type="button">⛶ To‘liq ekran</button>
 <dialog id="fullscreen-help"><p id="fullscreen-help-text">To‘liq ekran uchun Safari menyusidagi «Ulashish» tugmasini bosing, «Bosh ekranga qo‘shishni tanlang va muzeyni bosh ekrandan oching.</p><button id="fullscreen-help-close" type="button">Yopish</button></dialog>
-<dialog id="entry-notice" aria-label="Kirish haqida"><p>С Новым годом, Мухаррам!</p><div id="entry-actions"><button id="entry-continue" type="button">Хорошо! Спасибо</button></div></dialog>
 <main id="cover" hidden><header><span class="monogram">T</span> Ikki qavatli galereya</header>
 <section class="intro"><div class="copy"><h1>Tabassum<br><i>muzeyi</i></h1><p>Ikki qavatda 26 ta surat va 6 ta video. Markazda qizil gilam. Ikkinchi qavatga chap tomondagi ikki zinadan biri orqali chiqing.</p><button id="enter">Muzeyga kirish</button><span class="hint" id="status" role="status"></span></div>
-<div class="wall"><figure><img src="assets/collection/photo-01-upright.jpg" alt="Birinchi surat"><figcaption>Birinchi surat</figcaption></figure></div></section>
+<div class="wall"><figure><img src="assets/collection/photo-01-upright.jpg" alt="Birinchi surat"></figure></div></section>
 <footer><span>Foto va video ko‘rgazma</span><button class="plain" id="browse">Albomni ko‘rish</button></footer></main>
 <section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><details id="music-credit" hidden><summary aria-label="Musiqa haqida">ⓘ</summary><div><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187" target="_blank" rel="noopener">Jingle Bells — Kevin MacLeod (incompetech.com)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · converted</div></details><button id="enable-audio" disabled>Ovozni yoqish ♪</button></section>
 <dialog id="viewer" aria-label="Albom"><div id="media"></div><button id="close" aria-label="Yopish" autofocus>&times;</button></dialog>
@@ -68,4 +61,4 @@ dialog{max-height:90vh}
   #rotate-notice{inset:auto 12px 12px;z-index:6;padding:8px 12px;border-radius:12px;font:13px/1.4 sans-serif;background:#21191fdd;pointer-events:none}
 }
 </style>
-<script src="museum-loader.js?v=noentry1" defer></script></body></html>
+<script src="museum-loader.js?v=cleanroom1" defer></script></body></html>

@@ -1,11 +1,6 @@
 import {collection} from './collection.js?v=upright1';
 import {prepareVideo,videoSource,welcomeVideo,warmCollection} from './video-cache.js?v=mobile2';
 prepareVideo(welcomeVideo);
-const notes = {
-  'Xotira 3': 'Bu quloqchalar bilan meni yana kuldirding.',
-  'Xotira 5': 'Shu yo‘lda sen bilan birga yurgim keladi.',
-  'Xotira 17': 'Bu suratdagi tabassuming menga juda yoqadi.'
-};
 const additions = [
   {
     "type": "image",
@@ -30,10 +25,10 @@ const additions = [
   }
 ];
 const rotundaCollection = collection.filter(item => item.title !== 'Xotira 2');
-const exhibits=[...rotundaCollection, ...additions].map(item=>notes[item.title] ? {...item,title:notes[item.title],note:true} : item);
+const exhibits=[...rotundaCollection, ...additions];
 
 const filmIndex=exhibits.findIndex(item=>item.src.endsWith('/film-05-upright.mp4'));
-const firstPhotoIndex=exhibits.findIndex(item=>item.title===notes['Xotira 5']);
+const firstPhotoIndex=exhibits.findIndex(item=>item.title==='Xotira 5');
 if(filmIndex!==-1 && firstPhotoIndex!==-1){
   [exhibits[firstPhotoIndex],exhibits[filmIndex]]=[exhibits[filmIndex],exhibits[firstPhotoIndex]];
 }
@@ -174,12 +169,4 @@ byId('enter').onclick = async () => {
     byId('status').textContent = '3D zal ochilmadi. Surat va videolarni albomda ko‘rishingiz mumkin.';
   } finally {enter.disabled = false;}
 };
-byId('entry-continue').onclick=()=>{
-  byId('entry-notice').close();
-  byId('enter').click();
-};
-byId('entry-notice').addEventListener('cancel',event=>{
-  event.preventDefault();
-  byId('entry-continue').click();
-});
-byId('entry-notice').showModal();
+byId('enter').click();

@@ -80,15 +80,6 @@ export async function startGallery(items,onSelect,onGreeting){
     const artwork=layer(frame,plane,image,w,h,1,.138);
     targets.push(artwork);artwork.userData.index=index;
     exhibits.push({index,level,position:frame.position});
-    const label=document.createElement('canvas');
-    label.width=768;label.height=86;
-    const ctx=label.getContext('2d');
-    ctx.fillStyle='#372523';ctx.fillRect(0,0,768,86);
-    ctx.strokeStyle='#bd996c';ctx.strokeRect(2,2,764,82);
-    ctx.font='28px Georgia';ctx.fillStyle='#f7e4c9';ctx.textAlign='center';
-    ctx.fillText((item.type==='video'?'▶   ':'')+item.title,384,53,718);
-    const texture=new THREE.CanvasTexture(label);texture.colorSpace=THREE.SRGBColorSpace;
-    layer(frame,plane,new THREE.MeshBasicMaterial({map:texture}),item.note?2.65:1.25,item.note ? .30 : .16,1,.135,-h/2-.28);
   }
 
   function showFilm(film){
