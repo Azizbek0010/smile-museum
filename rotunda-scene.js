@@ -183,17 +183,23 @@ export async function startGallery(items,onSelect,onGreeting){
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
   const keyCode={KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d'};
   let letterPending=false;
+  function canReadLetter(){
+    return player.position.y<1.1 && Math.hypot(player.position.x-tree.position.x,player.position.z-tree.position.z)<5;
+  }
   function activateTree(){
+    if(!celebration.isReady()){
+      showFilm(null);
+      celebration.start();
+    }
+    if(!canReadLetter())return;
     if(celebration.isReady()){
       onGreeting();
       return;
     }
-    showFilm(null);
-    celebration.start();
     letterPending=true;
   }
   function closest(){
-    if(player.position.y<1.1 && Math.hypot(player.position.x,player.position.z)<5){
+    if(canReadLetter()){
       activateTree();
       return;
     }
@@ -312,9 +318,9 @@ export async function startGallery(items,onSelect,onGreeting){
     animateVisitor(dt,moving,hatObtained,danceTime>0);
     placeCamera(dt);
     renderer.render(scene,camera);
-    if(letterPending && celebration.isReady()){
+    if(letterPending && (!canReadLetter() || celebration.isReady())){
       letterPending=false;
-      onGreeting();
+      if(canReadLetter())onGreeting();
     }
   });
   return {setPaused(value){paused=Boolean(value);clearControls();celebration.setPaused(document.hidden || document.querySelector('#museum').hidden);if(paused)showFilm(null);else resize();}};

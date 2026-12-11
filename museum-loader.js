@@ -14,7 +14,7 @@
   var modern=Boolean(gl);
   if(gl){var lose=gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();}
   var script=document.createElement('script');
-  script.src=(modern?'museum-browser.js':'museum-legacy.js')+'?v=treelight1';
+  script.src=(modern?'museum-browser.js':'museum-legacy.js')+'?v=treelight2';
   script.onerror=function(){
     document.getElementById('museum').hidden=true;
     document.getElementById('cover').hidden=false;
