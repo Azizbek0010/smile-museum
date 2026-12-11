@@ -14,6 +14,9 @@
 #greeting h2{font:normal 32px Georgia,serif;color:#713345;margin:0 34px 22px 0}
 #greeting p{margin:0 0 1em;white-space:pre-line}
 #close-greeting{position:absolute;right:24px;top:62px;background:#fff3d8d9;color:#713345;font:28px/1 sans-serif;padding:4px 9px}
+#tree-view{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));min-height:44px;padding:8px 15px;background:#30242cf0;color:#fff4e5;box-shadow:0 3px 12px #0005;font-size:14px;}
+#tree-view[hidden]{display:none}
+#tree-view:not([hidden])~#music-credit{top:max(66px,calc(env(safe-area-inset-top) + 54px))}
 #enable-audio{position:absolute;z-index:2;right:18px;top:18px;background:#3c272de8;color:#fff7e6;box-shadow:0 3px 16px #0005}
 #music-credit{position:absolute;z-index:2;top:52px;left:max(16px,env(safe-area-inset-left));padding:5px 8px;border-radius:8px;background:#30242cdb;color:#fff4e5;font:11px/1.3 sans-serif}
 #music-credit summary{cursor:pointer;list-style:none;font-size:16px;line-height:1}
@@ -42,7 +45,7 @@
 <section class="intro"><div class="copy"><h1>Tabassum<br><i>muzeyi</i></h1><p>Ikki qavatda 26 ta surat va 6 ta video. Markazda qizil gilam. Ikkinchi qavatga chap tomondagi ikki zinadan biri orqali chiqing.</p><button id="enter">Muzeyga kirish</button><span class="hint" id="status" role="status"></span></div>
 <div class="wall"><figure><img src="assets/collection/photo-01-upright.jpg" alt="Birinchi surat"></figure></div></section>
 <footer><span>Foto va video ko‘rgazma</span><button class="plain" id="browse">Albomni ko‘rish</button></footer></main>
-<section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><details id="music-credit" hidden><summary aria-label="Musiqa haqida">ⓘ</summary><div><a href="assets/newyear-music-credits.txt" target="_blank" rel="noopener">Kevin MacLeod ? CC BY 4.0</a></div></details><button id="enable-audio" disabled>Ovozni yoqish ♪</button></section>
+<section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><button id="tree-view" type="button" hidden>Archaga qarash</button><div class="hud"><button id="leave" hidden>Chiqish</button></div><details id="music-credit" hidden><summary aria-label="Musiqa haqida">ⓘ</summary><div><a href="assets/newyear-music-credits.txt" target="_blank" rel="noopener">Kevin MacLeod ? CC BY 4.0</a></div></details><button id="enable-audio" disabled>Ovozni yoqish ♪</button></section>
 <dialog id="viewer" aria-label="Albom"><div id="media"></div><button id="close" aria-label="Yopish" autofocus>&times;</button></dialog>
 <dialog id="greeting" aria-labelledby="greeting-title"><div class="letter"><img id="letter-paper" class="letter-paper" src="assets/letter-parchment.webp" alt="" width="1086" height="1448">
 <button id="close-greeting" aria-label="Закрыть поздравление" autofocus>&times;</button>
@@ -63,4 +66,4 @@ dialog{max-height:90vh}
   #rotate-notice{inset:auto 12px 12px;z-index:6;padding:8px 12px;border-radius:12px;font:13px/1.4 sans-serif;background:#21191fdd;pointer-events:none}
 }
 </style>
-<script src="museum-loader.js?v=paperfast1" defer></script></body></html>
+<script src="museum-loader.js?v=treeview1" defer></script></body></html>

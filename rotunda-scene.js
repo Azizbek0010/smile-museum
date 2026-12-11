@@ -1,4 +1,4 @@
-import {hallWidthScale,upperRadius} from './rotunda-layout.js?v=compact1';
+import {atriumRadius,floorHeight,hallWidthScale,upperRadius} from './rotunda-layout.js?v=compact1';
 import * as THREE from 'three';
 import {buildRotunda} from './rotunda-building.js?v=sofa2';
 import {advanceVisitor,stairHeading} from './rotunda-walk.js?v=tree1';
@@ -13,6 +13,7 @@ import {prepareVideo} from './video-cache.js?v=mobile2';
 const clamp=THREE.MathUtils.clamp;
 export async function startGallery(items,onSelect,onGreeting){
   const canvas=document.querySelector('#world');
+  const treeViewButton=document.querySelector('#tree-view');
   const renderer=new THREE.WebGLRenderer({canvas,antialias:!matchMedia('(pointer: coarse)').matches,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer: coarse)').matches?1.25:1.65));
   const scene=new THREE.Scene();
@@ -165,6 +166,19 @@ export async function startGallery(items,onSelect,onGreeting){
   listen(window,'keydown',unlockAudio);
   document.querySelector('#enable-audio').disabled=false;
   const cameraTarget=new THREE.Vector3(),cameraPosition=new THREE.Vector3(),move=new THREE.Vector3();
+  const treeViewPosition=new THREE.Vector3(),treeViewTarget=new THREE.Vector3(0,3.2,0);
+  let treeViewActive=false,treeViewBlend=0;
+  function atUpperRailing(){
+    return player.position.y>=floorHeight && Math.hypot(player.position.x,player.position.z)<=atriumRadius+5.25;
+  }
+  function setTreeView(value){
+    if(treeViewActive===value)return;
+    treeViewActive=value;
+    treeViewButton.textContent=value?'Sayrga qaytish':'Archaga qarash';
+  }
+  treeViewButton.onclick=()=>{
+    if(!paused && atUpperRailing())setTreeView(!treeViewActive);
+  };
   function placeCamera(dt,snap=false){
     cameraTarget.copy(player.position);cameraTarget.y+=1.28;
     const dist=camera.aspect<.8?3.75:3.55,dx=Math.sin(yaw),dz=Math.cos(yaw);
@@ -174,6 +188,14 @@ export async function startGallery(items,onSelect,onGreeting){
     const range=Math.min(dist*Math.cos(pitch),wallDistance);
     cameraPosition.set(player.position.x+dx*range,cameraTarget.y+.46+Math.sin(pitch)*dist,player.position.z+dz*range);
     if(player.position.y<.15)cameraPosition.y=Math.min(4.34,cameraPosition.y);
+    treeViewBlend=THREE.MathUtils.lerp(treeViewBlend,Number(treeViewActive),snap?1:1-Math.exp(-7*dt));
+    if(treeViewBlend>.001){
+      // Put the camera just inside the railing for a clear view down to the tree.
+      const ratio=(atriumRadius-.7)/Math.hypot(player.position.x,player.position.z);
+      treeViewPosition.set(player.position.x*ratio,floorHeight+1.65,player.position.z*ratio);
+      cameraPosition.lerp(treeViewPosition,treeViewBlend);
+      cameraTarget.lerp(treeViewTarget,treeViewBlend);
+    }
     camera.position.lerp(cameraPosition,snap?1:1-Math.exp(-22*dt));camera.lookAt(cameraTarget);
   }
   function resize(){
@@ -213,6 +235,7 @@ export async function startGallery(items,onSelect,onGreeting){
   }
   listen(window,'keydown',event=>{
     if(paused||event.ctrlKey||event.metaKey||event.altKey||event.target.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+    if(event.code==='Escape' && treeViewActive){setTreeView(false);return;}
     if(keyCode[event.code]){
       event.preventDefault();keys.add(keyCode[event.code]);
     } else if(event.code==='KeyE'&&!event.repeat){closest();}
@@ -247,6 +270,7 @@ export async function startGallery(items,onSelect,onGreeting){
       joystick.x=distance?dx/distance*strength:0;
       joystick.z=distance?dy/distance*strength:0;
     }else if(gesture.moved){
+      setTreeView(false);
       yaw=gesture.yaw-dx*.006;
       pitch=clamp(gesture.pitch+dy*.004,-.13,.8);
     }
@@ -294,6 +318,7 @@ export async function startGallery(items,onSelect,onGreeting){
     const strength=Math.min(1,Math.hypot(x,z));
     const moving=strength>0;
     if(moving){
+      setTreeView(false);
       danceTime=0;
       move.set(x*Math.cos(yaw)+z*Math.sin(yaw),0,-x*Math.sin(yaw)+z*Math.cos(yaw)).normalize();
       const headingBefore=stairHeading(player.position);
@@ -316,6 +341,9 @@ export async function startGallery(items,onSelect,onGreeting){
     const distanceToTree=Math.hypot(player.position.x,player.position.z);
     if(distanceToTree<(player.position.y>=4?17:10))hatObtained=true;
     animateVisitor(dt,moving,hatObtained,danceTime>0);
+    const treeViewAvailable=atUpperRailing();
+    if(treeViewButton.hidden===treeViewAvailable)treeViewButton.hidden=!treeViewAvailable;
+    if(!treeViewAvailable)setTreeView(false);
     placeCamera(dt);
     renderer.render(scene,camera);
     if(letterPending && (!canReadLetter() || celebration.isReady())){
