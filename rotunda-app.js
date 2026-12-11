@@ -146,8 +146,8 @@ viewer.addEventListener('touchend',event=>{
 },{passive:true});
 byId('browse').onclick = () => select(0);
 byId('leave').onclick = () => {
-  gallery?.setPaused(true);
   byId('museum').hidden = true;
+  gallery?.setPaused(true);
   byId('cover').hidden = false;
   byId('enter').focus();
 };

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {buildRotunda} from './rotunda-building.js?v=sofa2';
 import {advanceVisitor,stairHeading} from './rotunda-walk.js?v=tree1';
 import {addPenguin} from './penguin.js?v=party1';
-import {createStars} from './museum-stars.js?v=playlist3';
+import {createTreeCelebration} from './tree-celebration.js';
 import {createSnow} from './snow.js?v=winter1';
 import {createPetals} from './petals.js?v=ground1';
 import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
@@ -24,7 +24,7 @@ export async function startGallery(items,onSelect,onGreeting){
     if(light.isPointLight){light.distance*=hallWidthScale;light.intensity*=hallWidthScale;}
   });
   const tree=addHolidayDecor(scene);
-  const starHunt=createStars(scene,tree,room,onGreeting);
+  const celebration=createTreeCelebration(tree,room);
   const player=new THREE.Group();
   const welcomeIndex=items.findIndex(item=>item.src.endsWith('/film-05-upright.mp4'));
   const floorSize=13;
@@ -182,9 +182,19 @@ export async function startGallery(items,onSelect,onGreeting){
   }
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
   const keyCode={KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d'};
+  let letterPending=false;
+  function activateTree(){
+    if(celebration.isReady()){
+      onGreeting();
+      return;
+    }
+    showFilm(null);
+    celebration.start();
+    letterPending=true;
+  }
   function closest(){
-    if(starHunt.collectNearby(player.position)){
-      if(starHunt.isPlaying())showFilm(null);
+    if(player.position.y<1.1 && Math.hypot(player.position.x,player.position.z)<5){
+      activateTree();
       return;
     }
     let idx=-1,dist=3.3;
@@ -240,27 +250,16 @@ export async function startGallery(items,onSelect,onGreeting){
     if(!gesture)return;
     gestures.delete(event.pointerId);
     if(gesture.type==='move'){joystick.x=0;joystick.z=0;}
-    if(gesture.type==='move' && gesture.moved && !paused && starHunt.collectNearby(player.position)){
-      if(starHunt.isPlaying())showFilm(null);
-      return;
-    }
     const select=!gesture.moved&&!paused;
     if(!select)return;
     const rect=canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2),camera);
     const treeHit=ray.intersectObject(tree,true)[0];
     const hit=ray.intersectObjects(targets,false)[0];
-    const starHit=ray.intersectObjects(starHunt.stars.filter(star=>star.visible),true)
-      .find(item=>Math.abs(item.object.userData.level*4.8-player.position.y)<1.1);
     const penguinHit=ray.intersectObject(player,true)[0];
-    const nearest=Math.min(treeHit?.distance??Infinity,hit?.distance??Infinity,starHit?.distance??Infinity,penguinHit?.distance??Infinity);
-    if(starHit){
-      starHunt.collect(starHit.object);
-      if(starHunt.isPlaying())showFilm(null);
-      return;
-    }
+    const nearest=Math.min(treeHit?.distance??Infinity,hit?.distance??Infinity,penguinHit?.distance??Infinity);
     if(penguinHit && penguinHit.distance===nearest){danceTime=4;return;}
-    if(treeHit && treeHit.distance===nearest){onGreeting();return;}
+    if(treeHit && treeHit.distance===nearest){activateTree();return;}
     if(hit && hit.distance===nearest && Math.abs(exhibits[hit.object.userData.index].level*4.8-player.position.y)<1.1)onSelect(hit.object.userData.index);
   });
   function cancelGesture(event){
@@ -271,14 +270,19 @@ export async function startGallery(items,onSelect,onGreeting){
   listen(canvas,'lostpointercapture',cancelGesture);
   listen(canvas,'pointercancel',cancelGesture);
   listen(document,'visibilitychange',()=>{
-    if(document.hidden){clearControls();showFilm(null);starHunt.setPaused(true);}
-    else if(!paused)starHunt.setPaused(false);
+    if(document.hidden){clearControls();showFilm(null);}
+    celebration.setPaused(document.hidden || document.querySelector('#museum').hidden);
   });
   let last=performance.now();
   renderer.setAnimationLoop(now=>{
     const dt=Math.min(.05,Math.max(0,(now-last)/1000));
     last=now;
-    if(paused)return;
+    if(document.hidden)return;
+    celebration.update(dt);
+    if(paused){
+      if(celebration.isReady() && document.querySelector('#greeting').open)renderer.render(scene,camera);
+      return;
+    }
     const x=clamp(Number(keys.has('d'))-Number(keys.has('a'))+joystick.x,-1,1);
     const z=clamp(Number(keys.has('s'))-Number(keys.has('w'))+joystick.z,-1,1);
     const strength=Math.min(1,Math.hypot(x,z));
@@ -297,18 +301,21 @@ export async function startGallery(items,onSelect,onGreeting){
       player.rotation.y+=Math.atan2(Math.sin(target-player.rotation.y),Math.cos(target-player.rotation.y))*(1-Math.exp(-15*dt));
     }
 
-    if(!document.hidden && !starHunt.isPlaying())updateFilms();
+    if(!letterPending && !celebration.isPlaying())updateFilms();
     snow(dt);
     fallingAbove.update(dt);
     petals.update(dt);
     ground.update(dt,player.position);
     danceTime=Math.max(0,danceTime-dt);
-    starHunt.update(dt,player.position,yaw);
     const distanceToTree=Math.hypot(player.position.x,player.position.z);
     if(distanceToTree<(player.position.y>=4?17:10))hatObtained=true;
     animateVisitor(dt,moving,hatObtained,danceTime>0);
     placeCamera(dt);
     renderer.render(scene,camera);
+    if(letterPending && celebration.isReady()){
+      letterPending=false;
+      onGreeting();
+    }
   });
-  return {setPaused(value){paused=Boolean(value);clearControls();starHunt.setPaused(paused);if(paused)showFilm(null);else resize();}};
+  return {setPaused(value){paused=Boolean(value);clearControls();celebration.setPaused(document.hidden || document.querySelector('#museum').hidden);if(paused)showFilm(null);else resize();}};
 }
