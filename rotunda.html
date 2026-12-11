@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#282127"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Tabassum muzeyi | Yog‘och rotunda</title><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}</script><style>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#282127"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Tabassum muzeyi | Yog‘och rotunda</title><link rel="preload" as="image" href="assets/letter-parchment.webp" type="image/webp"><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}</script><style>
 #viewer{padding:0;border:0;width:fit-content;max-width:94vw;max-height:94svh;background:transparent;overflow:hidden}
 #viewer #media :is(img,video){width:auto;height:auto;max-width:94vw;max-height:90svh;display:block;object-fit:contain}
 #viewer #close{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:#201b20cf;color:white;font:28px/1 sans-serif}
@@ -8,7 +8,9 @@
 #greeting::backdrop{background:#1e15196e}
 #greeting{scrollbar-width:none;-ms-overflow-style:none}
 #greeting::-webkit-scrollbar{display:none}
-#greeting .letter{position:relative;min-height:850px;padding:clamp(155px,27vw,210px) clamp(38px,10vw,86px) clamp(170px,29vw,230px);background:#ead09c url(assets/letter-parchment.png) center / 100% 100% no-repeat;font:17px/1.65 Georgia,serif}
+#greeting .letter{position:relative;isolation:isolate;min-height:850px;padding:clamp(155px,27vw,210px) clamp(38px,10vw,86px) clamp(170px,29vw,230px);background:#ead09c;font:17px/1.65 Georgia,serif}
+#greeting .letter-paper{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
+#greeting .letter-paper[hidden]{display:none}
 #greeting h2{font:normal 32px Georgia,serif;color:#713345;margin:0 34px 22px 0}
 #greeting p{margin:0 0 1em;white-space:pre-line}
 #close-greeting{position:absolute;right:24px;top:62px;background:#fff3d8d9;color:#713345;font:28px/1 sans-serif;padding:4px 9px}
@@ -42,7 +44,7 @@
 <footer><span>Foto va video ko‘rgazma</span><button class="plain" id="browse">Albomni ko‘rish</button></footer></main>
 <section id="museum"><canvas id="world" aria-label="Uch o‘lchamli muzey"></canvas><div class="hud"><button id="leave" hidden>Chiqish</button></div><details id="music-credit" hidden><summary aria-label="Musiqa haqida">ⓘ</summary><div><a href="assets/newyear-music-credits.txt" target="_blank" rel="noopener">Kevin MacLeod ? CC BY 4.0</a></div></details><button id="enable-audio" disabled>Ovozni yoqish ♪</button></section>
 <dialog id="viewer" aria-label="Albom"><div id="media"></div><button id="close" aria-label="Yopish" autofocus>&times;</button></dialog>
-<dialog id="greeting" aria-labelledby="greeting-title"><div class="letter">
+<dialog id="greeting" aria-labelledby="greeting-title"><div class="letter"><img id="letter-paper" class="letter-paper" src="assets/letter-parchment.webp" alt="" width="1086" height="1448">
 <button id="close-greeting" aria-label="Закрыть поздравление" autofocus>&times;</button>
 <h2 id="greeting-title">Мухаррам, с Новым годом!</h2>
 <p>От всей души поздравляю тебя с Новым годом! Пусть в 2027 году исполнятся все твои мечты, осуществятся планы и сбудется всё, что ты загадала.</p>
@@ -61,7 +63,7 @@ dialog{max-height:90vh}
   #rotate-notice{inset:auto 12px 12px;z-index:6;padding:8px 12px;border-radius:12px;font:13px/1.4 sans-serif;background:#21191fdd;pointer-events:none}
 }
 </style>
-<script src="museum-loader.js?v=treelight2" defer></script></body></html>
+<script src="museum-loader.js?v=paperfast1" defer></script></body></html>
 
 
 

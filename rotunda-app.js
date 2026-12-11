@@ -125,9 +125,29 @@ byId('viewer').onclose = () => {byId('media').replaceChildren(); gallery?.setPau
 byId('close').onclick = () => byId('viewer').close();
 byId('close-greeting').onclick = () => byId('greeting').close();
 byId('greeting').onclose = () => gallery?.setPaused(byId('museum').hidden);
-function openGreeting(){
-  gallery?.setPaused(true);
-  byId('greeting').showModal();
+const letterPaper=byId('letter-paper');
+let paperDecoded=false;
+const paperReady=letterPaper.decode()
+  .then(()=>{paperDecoded=true;})
+  .catch(()=>{});
+let openingGreeting=false;
+async function openGreeting(){
+  const greeting=byId('greeting');
+  if(openingGreeting || greeting.open)return;
+  openingGreeting=true;
+  try{
+    if(!paperDecoded){
+      let timeout;
+      await Promise.race([paperReady,new Promise(resolve=>{timeout=setTimeout(resolve,4000);})]);
+      clearTimeout(timeout);
+    }
+    if(byId('museum').hidden || byId('viewer').open)return;
+    letterPaper.hidden=!paperDecoded;
+    gallery?.setPaused(true);
+    greeting.showModal();
+  }finally{
+    openingGreeting=false;
+  }
 }
 const viewer=byId('viewer');
 viewer.addEventListener('keydown',event=>{
