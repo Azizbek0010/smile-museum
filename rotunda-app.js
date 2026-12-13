@@ -75,6 +75,33 @@ exhibits.push(...[
     "poster": "assets/collection/film-06.jpg",
     "aspect": 0.5583333333333333,
     "title": "Lavha 6"
+  },
+  {
+    "type": "video",
+    "src": "assets/collection/film-07.mp4",
+    "poster": "assets/collection/film-07.jpg",
+    "aspect": 0.5555555555555556,
+    "title": "Lavha 7"
+  },
+  {
+    "type": "video",
+    "src": "assets/collection/film-08.mp4",
+    "poster": "assets/collection/film-08.jpg",
+    "aspect": 0.5625,
+    "title": "Lavha 8"
+  },
+  {
+    "type": "video",
+    "src": "assets/collection/film-09.mp4",
+    "poster": "assets/collection/film-09.jpg",
+    "aspect": 0.5692307692307692,
+    "title": "Lavha 9"
+  },
+  {
+    "type": "image",
+    "src": "assets/collection/photo-28.jpg",
+    "aspect": 2.762148337595908,
+    "title": "Xotira 28"
   }
 ]);
 
