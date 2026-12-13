@@ -50,7 +50,6 @@ export function createTreeCelebration(tree,room){
   const music=new Audio(playlist[0]);
   music.preload='auto';
   music.volume=.45;
-  const credit=document.querySelector('#music-credit');
   function playMusic(){
     music.play().catch(()=>{
       if(!paused && !document.hidden)playing=false;
@@ -68,7 +67,6 @@ export function createTreeCelebration(tree,room){
     if(started)return;
     started=true;
     playing=true;
-    if(credit)credit.hidden=false;
     playMusic();
   }
   function update(dt){
