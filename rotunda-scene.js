@@ -8,7 +8,7 @@ import {createSnow} from './snow.js?v=winter1';
 import {createPetals} from './petals.js?v=ground1';
 import {addHolidayDecor} from './holiday-decor.js?v=portrait1';
 import {createGroundPetals} from './ground-petals.js?v=winter1';
-import {prepareVideo} from './video-cache.js?v=mobile2';
+import {prepareVideo,releaseVideo} from './video-cache.js?v=nearby1';
 
 const clamp=THREE.MathUtils.clamp;
 export async function startGallery(items,onSelect,onGreeting){
@@ -48,7 +48,9 @@ export async function startGallery(items,onSelect,onGreeting){
   const fallingAbove=createPetals(upperPetals,18*hallWidthScale,-9*hallWidthScale,9*hallWidthScale,(x,z,c,s)=>ground.settle(x,z,4.8,c,s));
   const targets=[],exhibits=[];
   const films=[];
-  let activeFilm=null;
+  const playRange=6.5,preloadRange=10.5;
+  const audioButton=document.querySelector('#enable-audio');
+  let activeFilm=null,preloadedFilm=null,filmBeforeTree=null;
   let audioUnlocked=false;
   const loader=new THREE.TextureLoader();
   const brass=new THREE.MeshStandardMaterial({color:0xbc9152,metalness:.48,roughness:.48});
@@ -58,6 +60,12 @@ export async function startGallery(items,onSelect,onGreeting){
   function layer(group,geometry,material,w,h,depth,z,y=0){
     const mesh=new THREE.Mesh(geometry,material);
     mesh.position.set(0,y,z);mesh.scale.set(w,h,depth);group.add(mesh);return mesh;
+  }
+  function displayArtwork(image,texture){
+    if(image.map===texture)return;
+    image.map=texture;
+    image.color.setHex(texture?0xffffff:0xd3c5ab);
+    image.needsUpdate=true;
   }
   for(const [index,item] of items.entries()){
     const added=index>=floorSize*2;
@@ -72,72 +80,118 @@ export async function startGallery(items,onSelect,onGreeting){
     layer(frame,box,wood,w+.22,h+.22,.09,0);
     layer(frame,box,brass,w+.16,h+.16,.06,.075);
     layer(frame,box,matting,w+.12,h+.12,.03,.115);
-    const image=new THREE.MeshBasicMaterial({color:0xffffff});
-    const poster=loader.load(item.thumbnail||item.poster||item.src);
-    poster.colorSpace=THREE.SRGBColorSpace;
-    image.map=poster;
-    if(item.type==='video')films.push({item,level,position:frame.position,image,poster});
+    const image=new THREE.MeshBasicMaterial({color:0xd3c5ab});
+    const exhibit={item,level,position:frame.position,image,poster:null};
+    function loadArtwork(src){
+      loader.load(src,texture=>{
+        texture.colorSpace=THREE.SRGBColorSpace;
+        exhibit.poster=texture;
+        if(!exhibit.texture)displayArtwork(image,texture);
+      },undefined,()=>{
+        if(item.type==='image' && src!==item.src)loadArtwork(item.src);
+      });
+    }
+    loadArtwork(item.thumbnail||item.poster||item.src);
+    if(item.type==='video')films.push(exhibit);
     const artwork=layer(frame,plane,image,w,h,1,.138);
     targets.push(artwork);artwork.userData.index=index;
     exhibits.push({index,level,position:frame.position});
   }
 
-  function showFilm(film){
-    if(film===activeFilm){
-      if(film?.video.paused && !film.pending && performance.now()-(film.lastAttempt||0)>3000)playFilm(film);
-      return;
-    }
-    if(activeFilm){
-      activeFilm.video.pause();
-      activeFilm.image.map=activeFilm.poster;
-      activeFilm.image.needsUpdate=true;
-    }
-    activeFilm=film;
-    if(!film)return;
-    if(!film.video){
-      const video=prepareVideo(film.item.src);
-      film.video=video;
+  function syncCelebrationAudio(){
+    celebration.setPaused(document.hidden || document.querySelector('#museum').hidden || activeFilm!==null);
+  }
+  function prepareFilm(film){
+    if(film.video)return;
+    const video=prepareVideo(film.item.src);
+    film.video=video;
+    video.addEventListener('timeupdate',()=>{
+      if(activeFilm!==film || film.video!==video || video.paused || video.readyState<2 || video.videoWidth<=1 || video.videoHeight<=1 || film.texture)return;
       film.texture=new THREE.VideoTexture(video);
       film.texture.colorSpace=THREE.SRGBColorSpace;
-    }
-    playFilm(film);
-  }
-  function playFilm(film){
-    film.pending=true;
-    film.lastAttempt=performance.now();
-    film.video.muted=!audioUnlocked;
-    if(film.video.error)film.video.load();
-    film.video.play().then(()=>{
-      if(activeFilm===film){
-        document.querySelector('#enable-audio').hidden=!film.video.muted;
-        film.image.map=film.texture;
-        film.image.needsUpdate=true;
-      }
-    }).catch(async()=>{
-      if(activeFilm!==film)return;
-      film.video.muted=true;
-      await film.video.play().then(()=>{
-        if(activeFilm===film){film.image.map=film.texture;film.image.needsUpdate=true;}
-      }).catch(()=>{});
-      if(activeFilm===film)document.querySelector('#enable-audio').hidden=false;
-    }).finally(()=>{
-      film.pending=false;
-      if(activeFilm!==film)film.video.pause();
+      displayArtwork(film.image,film.texture);
+    });
+    video.addEventListener('error',()=>{
+      if(activeFilm!==film || film.video!==video)return;
+      film.texture?.dispose();
+      film.texture=null;
+      displayArtwork(film.image,film.poster);
     });
   }
+  function releaseFilm(film){
+    releaseVideo(film.item.src);
+    film.video=null;
+    film.attempt=null;
+    film.needsGesture=false;
+    film.texture?.dispose();
+    film.texture=null;
+  }
+  async function playFilm(film,audible){
+    const video=film.video;
+    const attempt={};
+    film.attempt=attempt;
+    film.lastAttempt=performance.now();
+    const isCurrent=()=>activeFilm===film && film.video===video && film.attempt===attempt;
+    video.muted=!audible;
+    try{
+      await video.play();
+      if(isCurrent() && audible)film.needsGesture=false;
+    }catch(error){
+      if(isCurrent() && audible && error.name==='NotAllowedError'){
+        film.needsGesture=true;
+        video.muted=true;
+        await video.play().catch(()=>{});
+      }
+    }finally{
+      if(isCurrent()){
+        film.attempt=null;
+        audioButton.hidden=!video.muted;
+      }
+    }
+  }
+  function setNearbyFilms(next,warm){
+    const previous=activeFilm,previousWarm=preloadedFilm;
+    if(next===previous && warm===previousWarm)return;
+    if(next!==previous && previous){
+      previous.video.pause();
+      previous.attempt=null;
+      previous.texture?.dispose();
+      previous.texture=null;
+      displayArtwork(previous.image,previous.poster);
+    }
+    activeFilm=next;
+    preloadedFilm=warm;
+    if(previous && previous!==next && previous!==warm)releaseFilm(previous);
+    if(previousWarm && previousWarm!==next && previousWarm!==warm)releaseFilm(previousWarm);
+    syncCelebrationAudio();
+    if(next && next!==previous){
+      prepareFilm(next);
+      playFilm(next,audioUnlocked && !next.needsGesture);
+    }else if(!next)audioButton.hidden=true;
+    if(warm)prepareFilm(warm);
+  }
   function updateFilms(){
-    let nearest=null,range=8;
+    let nearest=null,second=null,range=preloadRange,secondRange=preloadRange;
     for(const film of films){
       if(Math.abs(film.level*4.8-player.position.y)>1.1)continue;
       const distance=Math.hypot(film.position.x-player.position.x,film.position.z-player.position.z);
-      if(distance<range){nearest=film;range=distance;}
+      if(distance<range){
+        second=nearest;secondRange=range;
+        nearest=film;range=distance;
+      }else if(distance<secondRange){
+        second=film;secondRange=distance;
+      }
     }
-    if(nearest)prepareVideo(nearest.item.src);
-    if(range>=5.5)nearest=null;
-    showFilm(nearest);
-    if(nearest){
-      const volume=.8*clamp((5.5-range)/4.5,0,1);
-      nearest.video.volume=volume;
+    let next=range<playRange?nearest:null;
+    if(next!==filmBeforeTree)filmBeforeTree=null;
+    else if(filmBeforeTree)next=null;
+    const warm=next?(next.video?.readyState>=3?second:null):(nearest!==filmBeforeTree?nearest:null);
+    setNearbyFilms(next,warm);
+    if(next){
+      next.video.volume=.8*clamp((playRange-range)/5,0,1);
+      if(next.video.paused && !next.video.error && !next.attempt && performance.now()-next.lastAttempt>1500){
+        playFilm(next,audioUnlocked && !next.needsGesture);
+      }
     }
   }
   let yaw=entranceAngle+Math.PI,pitch=-.12,paused=false;
@@ -146,24 +200,14 @@ export async function startGallery(items,onSelect,onGreeting){
   const listen=(target,event,handler)=>target.addEventListener(event,handler,{signal:controller.signal});
   function unlockAudio(){
     audioUnlocked=true;
-    if(activeFilm && !activeFilm.pending){
-      const film=activeFilm;
-      activeFilm.video.muted=false;
-      film.video.play().then(()=>{
-        if(activeFilm===film)document.querySelector('#enable-audio').hidden=true;
-      }).catch(()=>{
-        if(activeFilm===film){
-          film.video.muted=true;
-          document.querySelector('#enable-audio').hidden=false;
-          film.video.play().catch(()=>{});
-        }
-      });
-    }
+    if(activeFilm?.video.muted)playFilm(activeFilm,true);
   }
-  listen(window,'pointerdown',unlockAudio);
-  document.querySelector('#enable-audio').onclick=unlockAudio;
+  listen(window,'pointerdown',event=>{if(event.pointerType==='mouse')unlockAudio();});
+  listen(window,'pointerup',event=>{if(event.pointerType!=='mouse')unlockAudio();});
   listen(window,'keydown',unlockAudio);
-  document.querySelector('#enable-audio').disabled=false;
+  audioButton.onclick=unlockAudio;
+  audioButton.hidden=true;
+  audioButton.disabled=false;
   const cameraTarget=new THREE.Vector3(),cameraPosition=new THREE.Vector3(),move=new THREE.Vector3();
   function placeCamera(dt,snap=false){
     cameraTarget.copy(player.position);cameraTarget.y+=1.28;
@@ -187,8 +231,9 @@ export async function startGallery(items,onSelect,onGreeting){
     return player.position.y<1.1 && Math.hypot(player.position.x-tree.position.x,player.position.z-tree.position.z)<5;
   }
   function activateTree(){
-    if(!celebration.isReady()){
-      showFilm(null);
+    if(!celebration.hasStarted()){
+      filmBeforeTree=activeFilm;
+      setNearbyFilms(null,null);
       celebration.start();
     }
     if(!canReadLetter())return;
@@ -276,8 +321,8 @@ export async function startGallery(items,onSelect,onGreeting){
   listen(canvas,'lostpointercapture',cancelGesture);
   listen(canvas,'pointercancel',cancelGesture);
   listen(document,'visibilitychange',()=>{
-    if(document.hidden){clearControls();showFilm(null);}
-    celebration.setPaused(document.hidden || document.querySelector('#museum').hidden);
+    if(document.hidden){clearControls();setNearbyFilms(null,null);}
+    syncCelebrationAudio();
   });
   let last=performance.now();
   renderer.setAnimationLoop(now=>{
@@ -307,7 +352,7 @@ export async function startGallery(items,onSelect,onGreeting){
       player.rotation.y+=Math.atan2(Math.sin(target-player.rotation.y),Math.cos(target-player.rotation.y))*(1-Math.exp(-15*dt));
     }
 
-    if(!letterPending && !celebration.isPlaying())updateFilms();
+    if(!letterPending)updateFilms();
     snow(dt);
     fallingAbove.update(dt);
     petals.update(dt);
@@ -323,5 +368,11 @@ export async function startGallery(items,onSelect,onGreeting){
       if(canReadLetter())onGreeting();
     }
   });
-  return {setPaused(value){paused=Boolean(value);clearControls();celebration.setPaused(document.hidden || document.querySelector('#museum').hidden);if(paused)showFilm(null);else resize();}};
+  return {setPaused(value){
+    paused=Boolean(value);
+    clearControls();
+    if(paused)setNearbyFilms(null,null);
+    else resize();
+    syncCelebrationAudio();
+  }};
 }

@@ -1,5 +1,5 @@
 import {collection} from './collection.js?v=upright1';
-import {prepareVideo,videoSource,welcomeVideo,warmCollection} from './video-cache.js?v=mobile2';
+import {prepareVideo,videoSource,welcomeVideo} from './video-cache.js?v=nearby1';
 prepareVideo(welcomeVideo);
 const additions = [
   {
@@ -86,8 +86,8 @@ exhibits.push(...[
   {
     "type": "video",
     "src": "assets/collection/film-08.mp4",
-    "poster": "assets/collection/film-08.jpg",
-    "aspect": 0.5625,
+    "poster": "assets/collection/film-08.jpg?v=nearby1",
+    "aspect": 1.7777777777777777,
     "title": "Lavha 8"
   },
   {
@@ -105,7 +105,6 @@ exhibits.push(...[
   }
 ]);
 
-warmCollection(exhibits);
 const byId = id => document.getElementById(id);
 let gallery, current = 0;
 const fullscreenButton=byId('fullscreen-button');
@@ -206,7 +205,7 @@ byId('enter').onclick = async () => {
   byId('cover').hidden = true;
   try {
     if (!gallery) {
-      const {startGallery} = await import('./rotunda-scene.js?v=mobile2');
+      const {startGallery} = await import('./rotunda-scene.js?v=nearby1');
       gallery = await startGallery(exhibits, select, openGreeting);
     }
     gallery.setPaused(byId('museum').hidden || byId('viewer').open);

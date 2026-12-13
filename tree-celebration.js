@@ -99,5 +99,5 @@ export function createTreeCelebration(tree,room){
     if(paused)music.pause();
     else if(playing && !document.hidden)playMusic();
   }
-  return {start,update,setPaused,isPlaying:()=>playing,isReady:()=>elapsed>=1.6};
+  return {start,update,setPaused,hasStarted:()=>started,isReady:()=>elapsed>=1.6};
 }
